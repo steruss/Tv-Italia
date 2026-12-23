@@ -64,6 +64,7 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
 .btn:active{background:var(--panel-hi)}
 .btn:focus-visible,.ch:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .btn.on{background:var(--accent);border-color:var(--accent)}
+.btn:disabled{opacity:.6;cursor:wait}
 #status{color:var(--muted);font-size:.9rem;min-height:1.3em}
 #status.err{color:#ff8a8a}
 
@@ -144,6 +145,10 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
       <button class="btn" id="onlyFav" type="button">★ Solo preferiti</button>
       <button class="btn" id="reload" type="button">Aggiorna lista</button>
     </div>
+    <div id="mineWrap">
+      <div class="section-label">I miei canali</div>
+      <div class="list" id="mineList"></div>
+    </div>
     <div id="favWrap" hidden>
       <div class="section-label">Preferiti</div>
       <div class="list" id="favList"></div>
@@ -165,7 +170,13 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "1.5";
+const VERSION = "1.6";
+// Canali aggiunti a mano, che non sono nella lista di GitHub
+const MY_CHANNELS = [
+  { name: "Radio Marte TV",
+    logo: "https://admuzzum.xdevel.com/cloud/x/cid/35/im/png/XZXY/W/Q/595398ab463bdb26346ac1d44c970d63.png",
+    urls: ["https://router.xdevel.com/video0s975753-750/stream/playlist.m3u8"] },
+];
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
@@ -208,7 +219,8 @@ function parse(text){
     const ch = map.get(key);
     if(/relinker/i.test(url)) ch.urls.push(url); else ch.urls.unshift(url);
   }
-  const list = [...map.values()].sort((a,b)=> (b.national-a.national) || (a.national ? a.num-b.num : a.name.localeCompare(b.name)) || a.order-b.order);
+  const mine = MY_CHANNELS.map((c,i)=>({key:"mio:"+c.name.toLowerCase(), name:c.name, num:999, logo:c.logo||"", national:true, mine:true, order:-100+i, urls:[...c.urls]}));
+  const list = [...mine, ...[...map.values()].sort((a,b)=> (b.national-a.national) || (a.national ? a.num-b.num : a.name.localeCompare(b.name)) || a.order-b.order)];
   list.forEach(c=>{ const ok=lastOk[c.key]; if(ok && c.urls.includes(ok)) c.urls=[ok,...c.urls.filter(u=>u!==ok)]; });
   return list;
 }
@@ -236,13 +248,14 @@ function row(ch, idx){
 
 function render(){
   const l=$("list"), ol=$("otherList"), fl=$("favList"), bl=$("badList");
-  l.innerHTML=""; ol.innerHTML=""; fl.innerHTML=""; bl.innerHTML="";
+  l.innerHTML=""; ol.innerHTML=""; fl.innerHTML=""; bl.innerHTML=""; $("mineList").innerHTML="";
   const showOther=!ol.hidden, showBad=!bl.hidden;
   let nBad=0;
   channels.forEach((c,i)=>{
     if(c.national && isBad(c) && i!==current){ nBad++; if(showBad) bl.appendChild(row(c,i)); return; }
     if(favs.has(c.key)) fl.appendChild(row(c,i));
-    if(c.national) l.appendChild(row(c,i));
+    if(c.mine) $("mineList").appendChild(row(c,i));
+    else if(c.national) l.appendChild(row(c,i));
     else if(showOther) ol.appendChild(row(c,i));
   });
   $("showBad").hidden = nBad===0;
@@ -252,6 +265,7 @@ function render(){
   $("showOther").textContent = showOther ? "Nascondi canali locali e altri" : "Mostra canali locali e altri ("+channels.filter(c=>!c.national).length+")";
   $("favWrap").hidden = favs.size===0;
   $("allWrap").hidden = onlyFav && favs.size>0;
+  $("mineWrap").hidden = (onlyFav && favs.size>0) || !channels.some(c=>c.mine);
   $("onlyFav").classList.toggle("on", onlyFav);
 }
 
@@ -262,8 +276,10 @@ async function load(){
     if(!r.ok) throw new Error("errore "+r.status);
     const txt = await r.text();
     store("listCache", txt);
+    const curKey = channels[current] ? channels[current].key : null;
     channels = parse(txt);
-    status(channels.filter(c=>c.national).length+" canali nazionali pronti.");
+    if(curKey!==null) current = channels.findIndex(c=>c.key===curKey);
+    status(channels.filter(c=>c.national).length+" canali pronti.");
     firstLoad();
   }catch(e){
     const cached = store("listCache");
@@ -439,7 +455,20 @@ $("pFull").onclick=()=>{
     else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
   }catch(e){}
 };
-$("reload").onclick=load;
+// Aggiorna lista: riscarica la lista e la guida, poi ricontrolla TUTTI i canali (anche quelli nascosti)
+$("reload").onclick=async ()=>{
+  const b=$("reload"); if(b.disabled) return;
+  b.disabled=true; b.textContent="Aggiorno…";
+  bad={}; store("bad",bad);
+  await load();
+  await loadEpg();
+  status("Controllo i canali…");
+  await checkAll();
+  const ok=channels.filter(c=>c.national && !isBad(c)).length, ko=channels.filter(c=>c.national && isBad(c)).length;
+  const t=new Date();
+  status("Lista aggiornata alle "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+": "+ok+" canali funzionano"+(ko?", "+ko+" non disponibili.":"."));
+  b.disabled=false; b.textContent="Aggiorna lista";
+};
 $("onlyFav").onclick=()=>{ onlyFav=!onlyFav; render(); };
 $("showBad").onclick=()=>{ $("badList").hidden=!$("badList").hidden; render(); };
 // Modalità TV: tutta la pagina a schermo intero (sparisce la barra del browser)
