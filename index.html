@@ -173,7 +173,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "1.7";
+const VERSION = "1.8";
 // Canali aggiunti a mano, che non sono nella lista di GitHub
 const MY_CHANNELS = [
   { name: "Radio Marte TV",
@@ -502,6 +502,31 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();
   if(isNext) step(1); else step(-1);
 });
+
+// Media Session: Silk (Firestick) usa ⏩ ⏪ per spostarsi di 10 secondi nel video.
+// Qui gli diciamo che in questa pagina quei tasti cambiano canale.
+function setupMediaKeys(){
+  if(!("mediaSession" in navigator)) return;
+  const ms=navigator.mediaSession;
+  const on=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
+  on("seekforward", ()=>{ wake(); step(1); });
+  on("seekbackward",()=>{ wake(); step(-1); });
+  on("nexttrack",   ()=>{ wake(); step(1); });
+  on("previoustrack",()=>{ wake(); step(-1); });
+  on("seekto", null);
+  on("play",  ()=>{ video.play().catch(()=>{}); });
+  on("pause", ()=>{ video.pause(); });
+}
+function mediaInfo(ch){
+  if(!("mediaSession" in navigator) || !ch) return;
+  try{
+    const p=nowProg(ch);
+    navigator.mediaSession.metadata=new MediaMetadata({ title: ch.name, artist: p?p[2]:"TV Italia", album:"TV Italia",
+      artwork: ch.logo?[{src:ch.logo, sizes:"512x512"}]:[] });
+  }catch(e){}
+}
+setupMediaKeys();
+video.addEventListener("playing",()=>{ setupMediaKeys(); if(channels[current]) mediaInfo(channels[current]); });
 
 // Controllo aggiornamenti: guarda se su GitHub c'è una versione nuova della pagina.
 // Se non stai guardando niente si aggiorna da sola, altrimenti compare un pulsante.
