@@ -112,6 +112,31 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .toast .tn .n{color:var(--accent)}
 .toast .tp{font-size:1.05rem;color:#d4d9e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast.off{opacity:0}
+.fsbtn{position:absolute;top:max(18px,env(safe-area-inset-top,0px));z-index:5;display:none;border:0;border-radius:12px;
+  background:rgba(0,0,0,.6);color:#fff;font:700 1.15rem var(--body);padding:12px 18px;cursor:pointer;transition:opacity .3s}
+.fsbtn:active{background:rgba(47,140,255,.8)}
+.fsexit{right:max(18px,env(safe-area-inset-right,0px))}
+.fslist{left:max(18px,env(safe-area-inset-left,0px))}
+.screen.full .fsbtn{display:block}
+.screen.full.idle .fsbtn{opacity:0}
+.screen.full.panel .fsexit,.screen.full.panel .fsnav{display:none}
+.chpanel{position:absolute;top:0;right:0;bottom:0;width:min(440px,42%);z-index:6;display:flex;flex-direction:column;
+  background:rgba(13,16,20,.94);border-left:1px solid var(--line);padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) 12px}
+.cph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 10px}
+.cph b{font-family:var(--display);font-size:1.6rem}
+.cph button{border:0;background:var(--panel);color:var(--fg);border-radius:10px;font:700 1.1rem var(--body);padding:8px 14px;cursor:pointer}
+.cpl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.cpi{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;border:2px solid transparent;cursor:pointer;color:var(--fg)}
+.cpi .num{width:34px;text-align:right;font-family:var(--display);font-size:1.3rem;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.cpi .logo{width:64px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff1;border-radius:6px}
+.cpi .logo img{max-width:58px;max-height:34px;object-fit:contain}
+.cpi .logo span{font-family:var(--display);font-weight:700}
+.cpi .nm{flex:1;min-width:0}
+.cpi .nm .t{font-weight:700;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpi .nm .pr{font-size:.9rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpi.on{color:var(--accent)}
+.cpi.sel{border-color:var(--accent);background:var(--panel-hi)}
+.cphint{color:var(--muted);font-size:.95rem;text-align:center;padding-top:10px}
 </style>
 </head>
 <body>
@@ -127,6 +152,13 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
       <video id="video" playsinline></video>
       <button class="fsnav prev" id="fsPrev" type="button" aria-label="Canale precedente">‹</button>
       <button class="fsnav next" id="fsNext" type="button" aria-label="Canale successivo">›</button>
+      <button class="fsbtn fslist" id="fsList" type="button">☰ Canali</button>
+      <button class="fsbtn fsexit" id="fsExit" type="button">✕ Esci da schermo intero</button>
+      <div class="chpanel" id="chPanel" hidden>
+        <div class="cph"><b>Canali</b><button id="cpClose" type="button" aria-label="Chiudi lista">✕</button></div>
+        <div class="cpl" id="cpList"></div>
+        <div class="cphint">⏪ ⏩ scorri · ▶❚❚ scegli</div>
+      </div>
       <div class="toast off" id="toast"><div class="tn"><span class="n" id="toastNum"></span><span id="toastName"></span></div><div class="tp" id="toastProg"></div></div>
       <div class="overlay dim" id="overlay">
         <div class="big" id="ovBig">Scegli un canale</div>
@@ -173,7 +205,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "1.8";
+const VERSION = "1.9";
 // Canali aggiunti a mano, che non sono nella lista di GitHub
 const MY_CHANNELS = [
   { name: "Radio Marte TV",
@@ -435,6 +467,7 @@ function wake(){ const s=$("screen"); s.classList.remove("idle"); clearTimeout(i
 function fullChanged(){
   const f=document.fullscreenElement||document.webkitFullscreenElement;
   $("screen").classList.toggle("full", f===$("screen"));
+  if(f!==$("screen")) closePanel();
   wake();
 }
 document.addEventListener("fullscreenchange",fullChanged); document.addEventListener("webkitfullscreenchange",fullChanged);
@@ -495,13 +528,58 @@ document.addEventListener("keydown",e=>{
   const k=e.key, c=e.keyCode;
   const isNext = NEXT_KEYS.includes(k) || c===39 || c===228 || c===166;
   const isPrev = PREV_KEYS.includes(k) || c===37 || c===227 || c===167;
-  const isPause = k==="MediaPlayPause" || c===179;
-  if(!isNext && !isPrev && !isPause) return;
-  wake();
-  if(isPause){ e.preventDefault(); if(current>=0){ video.paused ? video.play().catch(()=>{}) : video.pause(); } return; }
-  e.preventDefault();
-  if(isNext) step(1); else step(-1);
+  const isPause = k==="MediaPlayPause" || k==="MediaPlay" || k==="MediaPause" || c===179 || c===126 || c===127;
+  // ☰ menu, guida, tasto TV / info: apre o chiude la lista
+  const isMenu = ["ContextMenu","Menu","Guide","TV","Info","LiveContent"].includes(k) || ([82,93,172,170,457,458].includes(c) && k.length!==1);
+  if(!isNext && !isPrev && !isPause && !isMenu) return;
+  e.preventDefault(); wake();
+  if(isMenu){ panelOpen ? closePanel() : openPanel(); return; }
+  if(isPause){ playPauseKey(); return; }
+  if(isNext) nextKey(); else prevKey();
 });
+
+// Lista canali sopra il video (si apre con ▶❚❚, ☰ o il pulsante "Canali")
+let panelOpen=false, panelSel=0, panelSeq=[], panelT=null;
+function panelTimer(){ clearTimeout(panelT); panelT=setTimeout(closePanel,12000); }
+function openPanel(){
+  panelSeq=sequence(); if(!panelSeq.length) return;
+  panelSel=Math.max(0,panelSeq.indexOf(current));
+  const box=$("cpList"); box.innerHTML="";
+  panelSeq.forEach((i,k)=>{
+    const c=channels[i], p=nowProg(c), d=document.createElement("div");
+    d.className="cpi"+(i===current?" on":"")+(k===panelSel?" sel":"");
+    d.innerHTML=`<span class="num">${c.num<999?c.num:""}</span>
+      <div class="logo">${c.logo?`<img alt="" referrerpolicy="no-referrer" src="${esc(c.logo)}">`:`<span>${esc(c.name.slice(0,3))}</span>`}</div>
+      <div class="nm"><div class="t">${esc(c.name)}</div><div class="pr">${esc(p?p[2]:"")}</div></div>`;
+    const img=d.querySelector("img"); if(img) img.onerror=()=>{ img.parentNode.innerHTML=`<span>${esc(c.name.slice(0,3))}</span>`; };
+    d.onclick=e=>{ e.stopPropagation(); closePanel(); play(i); };
+    box.appendChild(d);
+  });
+  $("chPanel").hidden=false; panelOpen=true; $("screen").classList.add("panel");
+  box.children[panelSel].scrollIntoView({block:"center"});
+  panelTimer();
+}
+function closePanel(){ $("chPanel").hidden=true; panelOpen=false; $("screen").classList.remove("panel"); clearTimeout(panelT); }
+function movePanel(d){
+  const box=$("cpList"), n=panelSeq.length; if(!n) return;
+  box.children[panelSel].classList.remove("sel");
+  panelSel=(panelSel+d+n)%n;
+  box.children[panelSel].classList.add("sel");
+  box.children[panelSel].scrollIntoView({block:"nearest"});
+  panelTimer();
+}
+function confirmPanel(){ const i=panelSeq[panelSel]; closePanel(); if(i!==current) play(i); }
+function playPauseKey(){ wake(); panelOpen ? confirmPanel() : openPanel(); }
+function nextKey(){ wake(); panelOpen ? movePanel(1) : step(1); }
+function prevKey(){ wake(); panelOpen ? movePanel(-1) : step(-1); }
+$("fsList").onclick=e=>{ e.stopPropagation(); wake(); panelOpen ? closePanel() : openPanel(); };
+$("cpClose").onclick=e=>{ e.stopPropagation(); closePanel(); };
+$("chPanel").addEventListener("click",e=>e.stopPropagation());
+$("chPanel").addEventListener("scroll",panelTimer,true);
+$("fsExit").onclick=e=>{
+  e.stopPropagation(); closePanel();
+  try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(err){}
+};
 
 // Media Session: Silk (Firestick) usa ⏩ ⏪ per spostarsi di 10 secondi nel video.
 // Qui gli diciamo che in questa pagina quei tasti cambiano canale.
@@ -509,13 +587,14 @@ function setupMediaKeys(){
   if(!("mediaSession" in navigator)) return;
   const ms=navigator.mediaSession;
   const on=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
-  on("seekforward", ()=>{ wake(); step(1); });
-  on("seekbackward",()=>{ wake(); step(-1); });
-  on("nexttrack",   ()=>{ wake(); step(1); });
-  on("previoustrack",()=>{ wake(); step(-1); });
+  on("seekforward", nextKey);
+  on("seekbackward",prevKey);
+  on("nexttrack",   nextKey);
+  on("previoustrack",prevKey);
   on("seekto", null);
-  on("play",  ()=>{ video.play().catch(()=>{}); });
-  on("pause", ()=>{ video.pause(); });
+  // ▶❚❚ non mette in pausa: apre/chiude la lista canali
+  on("play",  ()=>{ playPauseKey(); if(video.paused) video.play().catch(()=>{}); });
+  on("pause", playPauseKey);
 }
 function mediaInfo(ch){
   if(!("mediaSession" in navigator) || !ch) return;
