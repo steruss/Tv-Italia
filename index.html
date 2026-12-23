@@ -118,7 +118,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .fsnav:active{background:rgba(47,140,255,.7)}
 .screen.full .fsnav{display:block}
 .screen.full.idle .fsnav{opacity:0}
-.screen.full{border-radius:0;border:0;width:100vw!important;height:100vh!important}
+.screen.full{position:fixed!important;inset:0!important;z-index:50;margin:0;border-radius:0;border:0;width:100vw!important;height:100vh!important;height:100dvh!important}
 .toast{position:absolute;left:50%;top:max(24px,env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:80%;
   background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:10px 22px;text-align:center;z-index:4;pointer-events:none;transition:opacity .3s}
 .toast .tn{font-family:var(--display);font-size:2rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
@@ -128,7 +128,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .fsbtn{position:absolute;top:max(18px,env(safe-area-inset-top,0px));z-index:5;display:none;border:0;border-radius:12px;
   background:rgba(0,0,0,.6);color:#fff;font:700 1.15rem var(--body);padding:12px 18px;cursor:pointer;transition:opacity .3s}
 .fsbtn:active{background:rgba(47,140,255,.8)}
-.fsexit{right:max(18px,env(safe-area-inset-right,0px))}
+.fsexit{top:auto;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px))}
 .fslist{left:max(18px,env(safe-area-inset-left,0px))}
 .screen.full .fsbtn{display:block}
 .screen.full.idle .fsbtn{opacity:0}
@@ -166,7 +166,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
       <button class="fsnav prev" id="fsPrev" type="button" aria-label="Canale precedente">‹</button>
       <button class="fsnav next" id="fsNext" type="button" aria-label="Canale successivo">›</button>
       <button class="fsbtn fslist" id="fsList" type="button">☰ Canali</button>
-      <button class="fsbtn fsexit" id="fsExit" type="button">✕ Esci da schermo intero</button>
+      <button class="fsbtn fsexit" id="fsExit" type="button">⛶ Esci da schermo intero</button>
       <div class="chpanel" id="chPanel" hidden>
         <div class="cph"><b>Canali</b><button id="cpClose" type="button" aria-label="Chiudi lista">✕</button></div>
         <div class="cpl" id="cpList"></div>
@@ -218,7 +218,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "2.0";
+const VERSION = "2.1";
 // Canali aggiunti a mano, che non sono nella lista di GitHub
 const MY_CHANNELS = [
   { name: "Radio Marte TV",
@@ -478,9 +478,8 @@ $("fsNext").onclick=e=>{ e.stopPropagation(); step(1); wake(); };
 let idleT=null;
 function wake(){ const s=$("screen"); s.classList.remove("idle"); clearTimeout(idleT); idleT=setTimeout(()=>s.classList.add("idle"),4000); }
 function fullChanged(){
-  const f=document.fullscreenElement||document.webkitFullscreenElement;
-  $("screen").classList.toggle("full", f===$("screen"));
-  if(f!==$("screen")) closePanel();
+  // se il browser esce dallo schermo intero (es. tasto Indietro) e l'avevamo chiesto noi, torna alla vista normale
+  if(!fsDoc() && fullByUs){ fullByUs=false; if($("screen").classList.contains("full")) exitFull(); }
   wake();
 }
 document.addEventListener("fullscreenchange",fullChanged); document.addEventListener("webkitfullscreenchange",fullChanged);
@@ -495,15 +494,29 @@ function toast(ch){
   $("toast").classList.remove("off"); clearTimeout(toastT);
   toastT=setTimeout(()=>$("toast").classList.add("off"),3500);
 }
-$("pFull").onclick=()=>{
-  const s=$("screen");
-  try{
-    if(document.fullscreenElement && document.fullscreenElement===s) document.exitFullscreen();
-    else if(document.fullscreenElement) document.exitFullscreen().then(()=>s.requestFullscreen()).catch(()=>{});
-    else if(s.requestFullscreen) s.requestFullscreen().catch(()=>{});
-    else if(video.webkitEnterFullscreen) video.webkitEnterFullscreen();
-  }catch(e){}
-};
+// "Intero": la pagina allarga il video su tutto lo schermo (funziona anche dentro la Modalità TV).
+// Se il browser non è già a schermo intero, glielo chiediamo per far sparire la barra degli indirizzi.
+let fullByUs=false;
+function fsDoc(){ return document.fullscreenElement||document.webkitFullscreenElement; }
+function enterFull(){
+  const sc=$("screen");
+  sc.classList.add("full"); document.body.style.overflow="hidden";
+  if(!fsDoc()){
+    const d=document.documentElement, f=d.requestFullscreen||d.webkitRequestFullscreen;
+    if(f){ try{ const r=f.call(d); fullByUs=true; if(r&&r.catch) r.catch(()=>{ fullByUs=false; }); }catch(e){ fullByUs=false; } }
+    else if(video.webkitEnterFullscreen){ sc.classList.remove("full"); video.webkitEnterFullscreen(); return; }
+  }
+  wake();
+}
+function exitFull(){
+  const sc=$("screen");
+  closePanel();
+  sc.classList.remove("full"); document.body.style.overflow="";
+  if(fullByUs && fsDoc()){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} }
+  fullByUs=false;
+  setTimeout(fitScreen,200);
+}
+$("pFull").onclick=()=>{ $("screen").classList.contains("full") ? exitFull() : enterFull(); };
 // Aggiorna lista: riscarica la lista e la guida, poi ricontrolla TUTTI i canali (anche quelli nascosti)
 $("reload").onclick=async ()=>{
   const b=$("reload"); if(b.disabled) return;
@@ -589,10 +602,7 @@ $("fsList").onclick=e=>{ e.stopPropagation(); wake(); panelOpen ? closePanel() :
 $("cpClose").onclick=e=>{ e.stopPropagation(); closePanel(); };
 $("chPanel").addEventListener("click",e=>e.stopPropagation());
 $("chPanel").addEventListener("scroll",panelTimer,true);
-$("fsExit").onclick=e=>{
-  e.stopPropagation(); closePanel();
-  try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(err){}
-};
+$("fsExit").onclick=e=>{ e.stopPropagation(); exitFull(); };
 
 // Media Session: Silk (Firestick) usa ⏩ ⏪ per spostarsi di 10 secondi nel video.
 // Qui gli diciamo che in questa pagina quei tasti cambiano canale.
