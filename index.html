@@ -218,7 +218,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "2.1";
+const VERSION = "2.11";
 // Canali aggiunti a mano, che non sono nella lista di GitHub
 const MY_CHANNELS = [
   { name: "Radio Marte TV",
@@ -660,7 +660,9 @@ setTimeout(fitScreen,50); setTimeout(fitScreen,1500);
 
 // Controllo aggiornamenti: guarda se su GitHub c'è una versione nuova della pagina.
 // Se non stai guardando niente si aggiorna da sola, altrimenti compare un pulsante.
-function newer(a,b){ const x=a.split(".").map(Number), y=b.split(".").map(Number); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; }
+// Versioni lette come numeri decimali: 2.11 < 2.12 < 2.2 < 3.0
+function vnum(v){ const p=String(v).split("."); return (parseInt(p[0])||0) + parseFloat("0."+(p.slice(1).join("")||"0")); }
+function newer(a,b){ return vnum(a) > vnum(b) + 1e-9; }
 function reloadFresh(){ location.replace(location.pathname+"?v="+Date.now()); }
 async function checkUpdate(){
   try{
