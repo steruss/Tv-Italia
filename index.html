@@ -35,16 +35,16 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
   .side{overflow-y:auto;min-height:0;padding-right:4px}
   .stage{min-height:0}
   .screen{flex:1;min-height:0;aspect-ratio:auto}
-  .controls .btn{padding:12px 20px;font-size:1.1rem}
+  .controls .btn{padding:10px 18px;font-size:1.1rem}
   .now{font-size:1.6rem}
-  .side .ch{min-height:76px;gap:14px;padding:10px 8px 10px 12px}
-  .side .ch .num{width:38px;font-size:1.5rem}
-  .side .ch .logo{width:84px;height:54px}
-  .side .ch .logo img{max-width:76px;max-height:46px}
+  .side .ch{min-height:70px;gap:10px;padding:8px 4px 8px 8px}
+  .side .ch .num{width:30px;font-size:1.4rem}
+  .side .ch .logo{width:66px;height:46px}
+  .side .ch .logo img{max-width:60px;max-height:40px}
   .side .ch .name .t{font-size:1.3rem}
   .side .ch .name .prog{font-size:1rem}
   .epg{font-size:1.1rem}
-  .side .ch .fav{width:52px;height:52px;font-size:1.7rem}
+  .side .ch .fav{width:38px;height:52px;font-size:1.5rem}
   .side-tools .btn{font-size:1.05rem;padding:12px 16px}
 }
 
@@ -86,10 +86,23 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
 .ch .fav{width:44px;height:44px;flex:none;border:0;background:none;color:#3a4250;font-size:1.4rem;cursor:pointer;border-radius:8px}
 .ch .fav.on{color:var(--star)}
 footer{color:var(--muted);font-size:.8rem;padding:10px 0}
+.hdr-left{display:flex;align-items:baseline;gap:18px;min-width:0}
+.clock{font-family:var(--display);font-size:1.5rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{color:var(--fg);font-weight:700}
+@media (max-width:600px){ .clock .d{display:none} }
 .hdr-right{display:flex;align-items:center;gap:10px}
 .tvmode{font:700 1rem var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
 .tvmode.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .epg{display:flex;flex-direction:column;gap:2px;font-size:.98rem;min-height:1.3em}
+@media (min-width:900px){
+  .epg{min-height:2.7em;font-size:1rem}
+  .epg .bar{display:none}
+  .epg .nowp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .epg .next{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #status:not(.err){display:none}
+  .stage{gap:8px}
+  header{padding-top:8px;padding-bottom:6px}
+}
 .epg .nowp{font-weight:600}
 .epg .nowp b{color:var(--accent)}
 .epg .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;max-width:420px}
@@ -105,7 +118,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .fsnav:active{background:rgba(47,140,255,.7)}
 .screen.full .fsnav{display:block}
 .screen.full.idle .fsnav{opacity:0}
-.screen.full{border-radius:0;border:0}
+.screen.full{border-radius:0;border:0;width:100vw!important;height:100vh!important}
 .toast{position:absolute;left:50%;top:max(24px,env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:80%;
   background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:10px 22px;text-align:center;z-index:4;pointer-events:none;transition:opacity .3s}
 .toast .tn{font-family:var(--display);font-size:2rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
@@ -141,13 +154,13 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 </head>
 <body>
 <header>
-  <h1><span class="dot"></span>TV Italia</h1>
+  <div class="hdr-left"><h1><span class="dot"></span>TV Italia</h1><span class="clock" id="clock"></span></div>
   <div class="hdr-right"><button class="tvmode" id="tvMode" type="button">📺 Modalità TV</button><span class="ver" id="ver"></span></div>
 </header>
 
 <button class="upd" id="upd" type="button" hidden></button>
 <div class="layout">
-  <section class="stage">
+  <section class="stage" id="stage">
     <div class="screen" id="screen">
       <video id="video" playsinline></video>
       <button class="fsnav prev" id="fsPrev" type="button" aria-label="Canale precedente">‹</button>
@@ -205,7 +218,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "1.9";
+const VERSION = "2.0";
 // Canali aggiunti a mano, che non sono nella lista di GitHub
 const MY_CHANNELS = [
   { name: "Radio Marte TV",
@@ -606,6 +619,34 @@ function mediaInfo(ch){
 }
 setupMediaKeys();
 video.addEventListener("playing",()=>{ setupMediaKeys(); if(channels[current]) mediaInfo(channels[current]); });
+
+// Orologio in alto
+function tick(){
+  const d=new Date();
+  const data=d.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+  const ora=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  $("clock").innerHTML=`<span class="d">${data} · </span><b>${ora}</b>`;
+}
+tick(); setInterval(tick,5000);
+
+// Su schermo largo il video occupa tutta l'altezza disponibile in 16:9 (niente bande nere)
+// e la lista canali prende lo spazio che resta.
+function fitScreen(){
+  const lay=document.querySelector(".layout"), st=$("stage"), sc=$("screen");
+  if(innerWidth<900){ lay.style.gridTemplateColumns=""; sc.style.height=""; sc.style.width=""; sc.style.flex=""; return; }
+  let other=0; [...st.children].forEach(el=>{ if(el!==sc) other+=el.offsetHeight; });
+  const gap=parseFloat(getComputedStyle(st).rowGap)||10;
+  const availH=st.clientHeight-other-gap*(st.children.length-1);
+  const cs=getComputedStyle(lay);
+  const innerW=lay.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(parseFloat(cs.columnGap)||14);
+  let w=Math.min(availH*16/9, innerW-340);
+  w=Math.max(w, 300);
+  lay.style.gridTemplateColumns=Math.floor(w)+"px minmax(0,1fr)";
+  sc.style.flex="none"; sc.style.width=Math.floor(w)+"px"; sc.style.height=Math.floor(w*9/16)+"px";
+}
+addEventListener("resize",fitScreen);
+document.addEventListener("fullscreenchange",()=>setTimeout(fitScreen,300));
+setTimeout(fitScreen,50); setTimeout(fitScreen,1500);
 
 // Controllo aggiornamenti: guarda se su GitHub c'è una versione nuova della pagina.
 // Se non stai guardando niente si aggiorna da sola, altrimenti compare un pulsante.
