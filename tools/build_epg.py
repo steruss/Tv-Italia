@@ -1,16 +1,25 @@
 """Crea epg.json: per ogni canale nazionale della lista, i programmi delle prossime ore.
 Gira su GitHub Actions ogni 3 ore. Usa solo la libreria standard di Python."""
-import gzip, json, re, urllib.request, xml.etree.ElementTree as ET
+import gzip, json, re, sys, time, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
 PLAYLIST = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8"
 EPG = "https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz"
-HOURS = 12  # quante ore di programmi tenere
+HOURS = 24  # quante ore di programmi tenere (così se un aggiornamento salta, la guida resta piena)
 
-def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 tv-italia"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+def get(url, tries=5):
+    # il sito della guida a volte è sovraccarico (errore 503): riprova aspettando un po' di più ogni volta
+    for n in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 tv-italia"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return r.read()
+        except Exception as e:
+            if n == tries - 1:
+                raise
+            wait = 30 * (n + 1)
+            print(f"Tentativo {n+1} fallito ({e}), riprovo tra {wait} secondi")
+            time.sleep(wait)
 
 def norm(s):
     s = s.lower().replace("+", "plus")
@@ -37,7 +46,12 @@ for line in get(PLAYLIST).decode("utf-8", "replace").splitlines():
         names.append(name)
 
 # 2) guida TV
-root = ET.fromstring(gzip.decompress(get(EPG)))
+try:
+    root = ET.fromstring(gzip.decompress(get(EPG)))
+except Exception as e:
+    # sito della guida non raggiungibile: si tiene la guida di prima e si riprova al prossimo giro, senza errore
+    print(f"Guida TV non scaricabile adesso ({e}): tengo quella di prima.")
+    sys.exit(0)
 idx = {}  # nome normalizzato -> tutti gli id canale EPG con quel nome
 for ch in root.findall("channel"):
     cid = ch.get("id")
