@@ -31,9 +31,9 @@
     },
     {
       "canale": "Rai 2",
-      "nota": "link ufficiale Rai (funziona solo dall'Italia): il ripetitore di Rai 2 ha audio e video sfasati. Se il link ufficiale non va, si usa da solo quello di prima",
+      "nota": "ripetitore alternativo (fino a 720p): quello della lista ha audio e video sfasati. Il link ufficiale Rai non va dalla nostra pagina. Se questo non risponde, si usa da solo quello di prima",
       "urls": [
-        "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308718&output=7&forceUserAgent=rainet/4.0.5"
+        "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/rai_due/live.livx/playlist.m3u8"
       ]
     }
   ]
