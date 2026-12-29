@@ -175,6 +175,9 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .tn-txt{flex:1;min-width:0}
 .tn-title{font-weight:700;font-size:1.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tn-ch{color:var(--muted);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Icone disegnate nella pagina (alcuni simboli non esistono nei caratteri dell'Echo) */
+.ico{width:1.15em;height:1.15em;vertical-align:-0.2em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-right:.35em;flex:none}
+.cph button .ico,.sheet-head button .ico{margin:0}
 @media (prefers-reduced-motion:reduce){ .fsnav,.fsbtn,.toast{transition:none} }
 </style>
 </head>
@@ -195,12 +198,12 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
       <video id="video" playsinline></video>
       <button class="fsnav prev" id="fsPrev" type="button" aria-label="Canale precedente">‹</button>
       <button class="fsnav next" id="fsNext" type="button" aria-label="Canale successivo">›</button>
-      <button class="fsbtn fslist" id="fsList" type="button">☰ Canali</button>
+      <button class="fsbtn fslist" id="fsList" type="button">Canali</button>
       <button class="fsbtn fsexit" id="fsExit" type="button">⛶ Esci da schermo intero</button>
       <div class="chpanel" id="chPanel" hidden>
-        <div class="cph"><b>Canali</b><button id="cpClose" type="button" aria-label="Chiudi lista">✕</button></div>
+        <div class="cph"><b>Canali</b><button id="cpClose" type="button" aria-label="Chiudi lista"></button></div>
         <div class="cpl" id="cpList"></div>
-        <div class="cphint">⏪ ⏩ scorri · ▶❚❚ scegli</div>
+        <div class="cphint">⏪ ⏩ scorri · ⏯️ scegli</div>
       </div>
       <div class="toast off" id="toast"><div class="tn"><span class="n" id="toastNum"></span><span id="toastName"></span></div><div class="tp" id="toastProg"></div></div>
       <div class="overlay dim" id="overlay">
@@ -212,7 +215,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
       <div class="now"><span class="badge" id="liveBadge" hidden>LIVE</span><span id="nowName">Nessun canale</span></div>
       <button class="btn" id="pPrev" type="button" aria-label="Canale precedente">◀</button>
       <button class="btn" id="pNext" type="button" aria-label="Canale successivo">▶</button>
-      <button class="btn" id="sleepBtn" type="button" aria-label="Timer di spegnimento">⏾ Timer</button>
+      <button class="btn" id="sleepBtn" type="button" aria-label="Timer di spegnimento">Timer</button>
       <button class="btn" id="pFull" type="button">⛶ Intero</button>
     </div>
     <div class="epg" id="epg"></div>
@@ -220,7 +223,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
   </section>
 
   <aside class="side" id="side">
-    <div class="editbar" id="editBar" hidden><span>Tocca un canale per nasconderlo o rimetterlo</span><button id="editDone" type="button">✓ Fine</button></div>
+    <div class="editbar" id="editBar" hidden><span>Tocca un canale per nasconderlo o rimetterlo</span><button id="editDone" type="button">Fine</button></div>
     <div class="side-tools">
       <button class="btn" id="onlyFav" type="button">★ Solo preferiti</button>
       <button class="btn" id="mineBtn" type="button" hidden>📍 I miei canali</button>
@@ -246,8 +249,8 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
     </div>
     <div class="note" id="hidNote" hidden></div>
     <div class="side-tools bottom">
-      <button class="btn" id="reload" type="button">↻ Aggiorna lista</button>
-      <button class="btn" id="editBtn" type="button">✎ Modifica lista</button>
+      <button class="btn" id="reload" type="button">Aggiorna lista</button>
+      <button class="btn" id="editBtn" type="button">Modifica lista</button>
     </div>
     <footer>Lista canali: Free-TV/IPTV su GitHub</footer>
   </aside>
@@ -255,17 +258,32 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <div class="sheet" id="tonight" hidden>
   <div class="sheet-box">
-    <div class="sheet-head"><b id="tonightTitle">Stasera in TV</b><button id="tonightClose" type="button" aria-label="Chiudi">✕</button></div>
+    <div class="sheet-head"><b id="tonightTitle">Stasera in TV</b><button id="tonightClose" type="button" aria-label="Chiudi"></button></div>
     <div class="sheet-list" id="tonightList"></div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "2.22";
+const VERSION = "2.23";
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
+// Icone disegnate (al posto di simboli come ⏾ ↻ ✎ ✓ ✕ che sull'Echo diventano quadratini)
+const svg = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  timer:   svg('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/>'),
+  refresh: svg('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/>'),
+  edit:    svg('<path d="M4.5 19.5h4l10-10-4-4-10 10v4z"/><path d="M13 7l4 4"/>'),
+  down:    svg('<path d="M6 9.5l6 6 6-6"/>'),
+  check:   svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  close:   svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
+  list:    svg('<path d="M5 7h14M5 12h14M5 17h14"/>')
+};
+$("fsList").innerHTML=ICON.list+"Canali";
+$("cpClose").innerHTML=ICON.close; $("tonightClose").innerHTML=ICON.close;
+$("editDone").innerHTML=ICON.check+"Fine"; $("reload").innerHTML=ICON.refresh+"Aggiorna lista";
+$("sleepBtn").innerHTML=ICON.timer+"Timer"; $("editBtn").innerHTML=ICON.edit+"Modifica lista";
 
 let channels = [];
 let current = -1, urlIdx = 0, hls = null, attempt = 0, onlyFav = false;
@@ -390,14 +408,14 @@ function render(){
   $("favWrap").hidden = favs.size===0 || editing;
   $("allWrap").hidden = favMode;
   $("mineBtn").hidden = nMine===0;
-  $("mineBtn").textContent = (mineOpen?"▾ ":"📍 ")+"I miei canali ("+nMine+")";
+  $("mineBtn").innerHTML = (mineOpen?ICON.down:"📍 ")+"I miei canali ("+nMine+")";
   $("mineBtn").classList.toggle("on", mineOpen);
   $("mineWrap").hidden = nMine===0 || !(mineOpen || editing) || favMode;
   $("onlyFav").classList.toggle("on", onlyFav);
   $("hidNote").hidden = editing || nHid===0;
   $("hidNote").textContent = nHid===1 ? "1 canale nascosto. Per rimetterlo tocca Modifica lista." : nHid+" canali nascosti. Per rimetterli tocca Modifica lista.";
   $("editBar").hidden = !editing;
-  $("editBtn").textContent = editing ? "✓ Fine modifica" : "✎ Modifica lista";
+  $("editBtn").innerHTML = editing ? ICON.check+"Fine modifica" : ICON.edit+"Modifica lista";
   $("editBtn").classList.toggle("on", editing);
 }
 
@@ -703,7 +721,7 @@ $("reload").onclick=async ()=>{
   const ok=channels.filter(c=>c.national && !isBad(c)).length, ko=channels.filter(c=>c.national && isBad(c)).length;
   const t=new Date();
   status("Lista aggiornata alle "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+": "+ok+" canali funzionano"+(ko?", "+ko+" non disponibili.":"."));
-  b.disabled=false; b.textContent="↻ Aggiorna lista";
+  b.disabled=false; b.innerHTML=ICON.refresh+"Aggiorna lista";
 };
 $("onlyFav").onclick=()=>{ onlyFav=!onlyFav; render(); };
 $("mineBtn").onclick=()=>{ mineOpen=!mineOpen; render(); };
@@ -723,7 +741,7 @@ $("tvMode").onclick=()=>{
     else{ const f=d.requestFullscreen||d.webkitRequestFullscreen; const r=f&&f.call(d); if(r&&r.catch) r.catch(()=>status("Il browser non permette lo schermo intero.",true)); }
   }catch(e){ status("Il browser non permette lo schermo intero.",true); }
 };
-function tvModeLabel(){ const on=!!fsEl(); $("tvMode").classList.toggle("on",on); $("tvMode").textContent= on?"✕ Esci da Modalità TV":"📺 Modalità TV"; }
+function tvModeLabel(){ const on=!!fsEl(); $("tvMode").classList.toggle("on",on); $("tvMode").innerHTML= on?ICON.close+"Esci da Modalità TV":"📺 Modalità TV"; }
 document.addEventListener("fullscreenchange",tvModeLabel); document.addEventListener("webkitfullscreenchange",tvModeLabel);
 
 /* ---------- Stasera in TV: la prima serata di ogni canale, presa dalla guida ---------- */
@@ -773,9 +791,9 @@ $("tonight").addEventListener("click",e=>{ if(e.target===$("tonight")) closeToni
 let sleepEnd=0, sleepWarned=false;
 function sleepLabel(){
   const b=$("sleepBtn");
-  if(!sleepEnd){ b.textContent="⏾ Timer"; b.classList.remove("on"); return; }
+  if(!sleepEnd){ b.innerHTML=ICON.timer+"Timer"; b.classList.remove("on"); return; }
   const m=Math.max(1,Math.ceil((sleepEnd-Date.now())/60000));
-  b.textContent="⏾ "+m+" min"; b.classList.add("on");
+  b.innerHTML=ICON.timer+m+" min"; b.classList.add("on");
 }
 function setSleep(m){
   sleepEnd = m ? Date.now()+m*60000 : 0; sleepWarned=false; sleepLabel();
