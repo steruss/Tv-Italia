@@ -97,10 +97,12 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .clock b{color:var(--fg);font-weight:700}
 .wx{font-family:var(--display);font-size:1.5rem;font-weight:600;color:var(--fg);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .wxi{width:1em;height:1em;flex:none;vertical-align:-0.12em}
-@media (max-width:600px){ .clock .d{display:none} .now{flex:1 1 100%} .controls{gap:6px} .controls .btn{padding:10px 11px} .tvmode{padding:6px 11px;font-size:.92rem} .ver{font-size:.85rem;padding:4px 10px} .hdr-right{gap:8px} }
 .hdr-right{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 .tvmode{font:700 1rem var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
 .tvmode.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* schermi stretti: Fire TV (960 punti) e telefono */
+@media (min-width:601px) and (max-width:1100px){ .hdr-left{gap:12px} .hdr-right{gap:8px} .tvmode{padding:7px 12px;font-size:.95rem} .ver{padding:5px 10px;font-size:.9rem} }
+@media (max-width:600px){ .clock .d{display:none} .now{flex:1 1 100%} .controls{gap:6px} .controls .btn{padding:10px 11px} .tvmode{padding:6px 11px;font-size:.92rem} .ver{font-size:.85rem;padding:4px 10px} .hdr-right{gap:8px} }
 
 /* Guida sotto il video (si tocca per la guida completa) */
 .epg{position:relative;display:flex;flex-direction:column;gap:2px;font-size:.98rem;min-height:1.3em;padding-right:120px;cursor:pointer}
@@ -330,7 +332,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "3.0";
+const VERSION = "3.01";
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
@@ -352,6 +354,11 @@ $("cpClose").innerHTML=ICON.close; $("sheetClose").innerHTML=ICON.close; $("mini
 $("editDone").innerHTML=ICON.check+"Fine"; $("reload").innerHTML=ICON.refresh+"Aggiorna lista";
 $("sleepBtn").innerHTML=ICON.timer+"Timer"; $("editBtn").innerHTML=ICON.edit+"Modifica lista";
 $("fsList").innerHTML=ICON.list+"Canali"; $("miniBtn").innerHTML=ICON.mini+"Mini";
+// Dispositivi Amazon (browser Silk). La Fire TV Stick non regge due video insieme: l'immagine del canale si blocca
+// (provato il 29/12 con Rai 3 + Radio Marte). Lì il riquadro piccolo non c'è.
+const UA=navigator.userAgent, SILK=/Silk/.test(UA);
+const FIRE_TV=/\bAFT[A-Z0-9]+/.test(UA) || (SILK && !navigator.maxTouchPoints);
+if(FIRE_TV) $("miniBtn").hidden=true;
 
 let channels = [];
 let current = -1, urlIdx = 0, hls = null, attempt = 0, onlyFav = false;
@@ -1064,8 +1071,24 @@ function renderCams(){
     g.appendChild(el);
   });
 }
-function openCam(name, url){ const v=$("camVideo"); $("camName").textContent=name; v.src=url; $("camView").hidden=false; v.play().catch(()=>{}); }
-function closeCam(){ const v=$("camVideo"); if($("camView").hidden) return; v.pause(); v.removeAttribute("src"); v.load(); $("camView").hidden=true; }
+// sui dispositivi Amazon due video insieme bloccano l'immagine: il canale si ferma finché guardi la webcam e poi riparte
+let camHeld=false;
+function openCam(name, url){
+  if(SILK){
+    if(miniIdx>=0) stopMini();
+    if(current>=0 && !sleeping && (live || reconnectT)){
+      camHeld=true; clearTimeout(reconnectT); reconnectT=null; reconnecting=false;
+      attempt++; stop(); $("liveBadge").hidden=true;
+      overlay("In pausa","Il canale riparte quando chiudi la webcam");
+    }
+  }
+  const v=$("camVideo"); $("camName").textContent=name; v.src=url; $("camView").hidden=false; v.play().catch(()=>{});
+}
+function closeCam(){
+  const v=$("camVideo"); if($("camView").hidden) return;
+  v.pause(); v.removeAttribute("src"); v.load(); $("camView").hidden=true;
+  if(camHeld){ camHeld=false; if(current>=0 && !sleeping) play(current); }
+}
 $("camClose").onclick=closeCam;
 $("camView").addEventListener("click",e=>{ if(e.target===$("camView")) closeCam(); });
 $("outBtn").onclick=openOut;
@@ -1111,8 +1134,8 @@ const miniVideo=$("miniVideo");
 miniVideo.addEventListener("playing",()=>{ $("miniLoad").hidden=true; });
 let miniIdx=-1, miniHls=null, miniFails=0;
 function startMini(i){
-  stopMini(); if(i<0 || i===current) return;
-  miniIdx=i; miniFails=0;
+  stopMini(); if(i<0 || i===current || FIRE_TV) return;
+  miniIdx=i; miniFails=0; miniStart=Date.now(); miniBase=frameRate(3);
   $("miniName").textContent=channels[i].name; $("mini").hidden=false;
   $("miniBtn").classList.add("on");
   loadMini(0);
@@ -1140,8 +1163,46 @@ function stopMini(){
   miniIdx=-1; $("mini").hidden=true; $("miniBtn").classList.remove("on");
 }
 function swapMini(){ if(miniIdx<0 || current<0) return; const a=current, b=miniIdx; stopMini(); play(b); startMini(a); }
-$("mini").addEventListener("click",e=>{ e.stopPropagation(); if(e.target.closest(".mini-x")){ stopMini(); return; } swapMini(); });
-$("miniBtn").onclick=()=>{ if(miniIdx>=0){ stopMini(); return; } if(current<0){ notice("Prima scegli il canale grande"); return; } openPanel("mini"); };
+$("mini").addEventListener("click",e=>{ e.stopPropagation(); if(e.target.closest(".mini-x")){ stopMini(); retuneIfStuck(); return; } swapMini(); });
+$("miniBtn").onclick=()=>{ if(miniIdx>=0){ stopMini(); retuneIfStuck(); return; } if(current<0){ notice("Prima scegli il canale grande"); return; } openPanel("mini"); };
+
+/* Controllo di sicurezza: se col riquadro piccolo l'immagine del canale grande si blocca (l'audio va avanti, i fotogrammi no),
+   il riquadro piccolo si chiude da solo e, se l'immagine resta ferma, il canale grande si risintonizza */
+let rvTok=0, rvCount=0, miniBase=null, miniStart=0;
+function armFrames(){
+  if(!video.requestVideoFrameCallback) return;
+  const tok=++rvTok;
+  const cb=()=>{ if(tok!==rvTok) return; rvCount++; video.requestVideoFrameCallback(cb); };
+  video.requestVideoFrameCallback(cb);
+}
+video.addEventListener("playing", armFrames);
+function shownFrames(){ try{ const q=video.getVideoPlaybackQuality(); return q.totalVideoFrames-q.droppedVideoFrames; }catch(e){ return 0; } }
+const fsamp=[];      // un campione al secondo: tempo del video, fotogrammi mostrati
+function frameRate(n){
+  if(fsamp.length<n+1) return null;
+  const a=fsamp[fsamp.length-1-n], b=fsamp[fsamp.length-1], dt=(b.t-a.t)/1000;
+  return dt>0 ? {ct:(b.ct-a.ct)/dt, rv:(b.rv-a.rv)/dt, sh:(b.sh-a.sh)/dt} : null;
+}
+setInterval(()=>{
+  if(!live || video.paused || document.hidden){ fsamp.length=0; return; }
+  fsamp.push({t:Date.now(), ct:video.currentTime, rv:rvCount, sh:shownFrames()});
+  if(fsamp.length>8) fsamp.shift();
+  if(miniIdx>=0) miniCheck();
+}, 1000);
+function miniCheck(){
+  const age=Date.now()-miniStart;
+  if(age>25000 && !miniVideo.videoWidth){ const n=channels[miniIdx]?channels[miniIdx].name:"Il canale"; stopMini(); notice(n+": il riquadro piccolo non riesce a partire"); return; }
+  if(age<4000) return;
+  const r=frameRate(4); if(!r || r.ct<0.6) return;         // se l'audio è fermo è colpa della rete, non del riquadro
+  const b=miniBase || {rv:rvCount>0?25:0, sh:shownFrames()>0?25:0};
+  const stuck=(b.rv>=8 && r.rv<Math.max(2,b.rv*0.3)) || (b.sh>=8 && r.sh<Math.max(2,b.sh*0.3));
+  if(stuck){ stopMini(); notice("Questo apparecchio non regge due video insieme: ho chiuso il riquadro piccolo"); retuneIfStuck(); }
+}
+function retuneIfStuck(){
+  if(!(rvCount>0 || shownFrames()>0)) return;            // su questo apparecchio non si possono contare i fotogrammi
+  const rv0=rvCount, sh0=shownFrames();
+  setTimeout(()=>{ if(current<0 || sleeping || !live) return; if(rvCount-rv0<10 && shownFrames()-sh0<10) play(current); }, 3000);
+}
 
 /* ---------- Salvaschermo: orologio grande con data e meteo quando la TV è spenta ---------- */
 const SAVER_AFTER=60*1000;
