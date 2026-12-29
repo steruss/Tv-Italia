@@ -35,7 +35,7 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
   .side{overflow-y:auto;min-height:0;padding-right:4px}
   .stage{min-height:0}
   .screen{flex:1;min-height:0;aspect-ratio:auto}
-  .controls .btn{padding:10px 18px;font-size:1.1rem}
+  .controls .btn{padding:10px 16px;font-size:1.1rem}
   .now{font-size:1.6rem}
   .side .ch{min-height:70px;gap:10px;padding:8px 4px 8px 8px}
   .side .ch .num{width:30px;font-size:1.4rem}
@@ -43,7 +43,6 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
   .side .ch .logo img{max-width:60px;max-height:40px}
   .side .ch .name .t{font-size:1.3rem}
   .side .ch .name .prog{font-size:1rem}
-  .epg{font-size:1.1rem}
   .side .ch .fav{width:38px;height:52px;font-size:1.5rem}
   .side-tools .btn{font-size:1.05rem;padding:12px 16px}
 }
@@ -52,7 +51,7 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
 .stage{min-width:0;display:flex;flex-direction:column;gap:10px}
 .screen{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 @media (max-width:899px){ .stage{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:6px} }
-.screen video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+.screen > video{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;color:#fff;pointer-events:none}
 .overlay .big{font-family:var(--display);font-size:1.6rem;font-weight:700}
 .overlay .small{color:#c6ccd6;font-size:.95rem;max-width:90%}
@@ -62,7 +61,7 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
 .badge{background:var(--live);color:#fff;font:700 .72rem var(--body);letter-spacing:.1em;padding:3px 7px;border-radius:5px;flex:none}
 .btn{font:600 .98rem var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
 .btn:active{background:var(--panel-hi)}
-.btn:focus-visible,.ch:focus-visible,.tvmode:focus-visible,.tn-row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,.ch:focus-visible,.tvmode:focus-visible,.tn-row:focus-visible,.cam:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn:disabled{opacity:.6;cursor:wait}
 .upd{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;
@@ -96,11 +95,17 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .hdr-left{display:flex;align-items:baseline;gap:18px;min-width:0}
 .clock{font-family:var(--display);font-size:1.5rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .clock b{color:var(--fg);font-weight:700}
-@media (max-width:600px){ .clock .d{display:none} .now{flex:1 1 100%} }
+.wx{font-family:var(--display);font-size:1.5rem;font-weight:600;color:var(--fg);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.wxi{width:1em;height:1em;flex:none;vertical-align:-0.12em}
+@media (max-width:600px){ .clock .d{display:none} .now{flex:1 1 100%} .controls{gap:6px} .controls .btn{padding:10px 11px} .tvmode{padding:6px 11px;font-size:.92rem} .ver{font-size:.85rem;padding:4px 10px} .hdr-right{gap:8px} }
 .hdr-right{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 .tvmode{font:700 1rem var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
 .tvmode.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.epg{display:flex;flex-direction:column;gap:2px;font-size:.98rem;min-height:1.3em}
+
+/* Guida sotto il video (si tocca per la guida completa) */
+.epg{position:relative;display:flex;flex-direction:column;gap:2px;font-size:.98rem;min-height:1.3em;padding-right:120px;cursor:pointer}
+.epg:empty{cursor:default}
+.epg .gbtn{position:absolute;right:0;top:50%;transform:translateY(-50%);font:600 .95rem var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;display:inline-flex;align-items:center}
 @media (min-width:900px){
   .epg{min-height:2.7em;font-size:1rem}
   .epg .bar{display:none}
@@ -128,12 +133,16 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .screen.full .fsnav{display:block}
 .screen.full.idle .fsnav{opacity:0}
 .screen.full{position:fixed!important;inset:0!important;z-index:50;margin:0;border-radius:0;border:0;width:100vw!important;height:100vh!important;height:100dvh!important}
-.toast{position:absolute;left:50%;top:max(24px,env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:80%;
-  background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:10px 22px;text-align:center;z-index:4;pointer-events:none;transition:opacity .3s}
+.toast{position:absolute;left:50%;top:max(24px,env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:80%;min-width:260px;
+  background:rgba(0,0,0,.76);color:#fff;border-radius:14px;padding:10px 22px 12px;text-align:center;z-index:4;pointer-events:none;transition:opacity .3s}
 .toast .tn{font-family:var(--display);font-size:2rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
 .toast.msg .tn{font-size:1.45rem}
 .toast .tn .n{color:var(--accent)}
-.toast .tp{font-size:1.05rem;color:#d4d9e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast .tp{font-size:1.1rem;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast .tt{font-size:.95rem;color:#c6ccd6;margin-top:2px;font-variant-numeric:tabular-nums}
+.toast .tbar{height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden;margin:6px auto 3px;max-width:360px}
+.toast .tbar i{display:block;height:100%;background:var(--accent)}
+.toast .tnx{font-size:.95rem;color:#aab3c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast.off{opacity:0}
 .fsbtn{position:absolute;top:max(18px,env(safe-area-inset-top,0px));z-index:5;display:none;border:0;border-radius:12px;
   background:rgba(0,0,0,.6);color:#fff;font:700 1.15rem var(--body);padding:12px 18px;cursor:pointer;transition:opacity .3s}
@@ -143,11 +152,11 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .screen.full .fsbtn{display:block}
 .screen.full.idle .fsbtn{opacity:0}
 .screen.full.panel .fsexit,.screen.full.panel .fsnav{display:none}
-.chpanel{position:absolute;top:0;right:0;bottom:0;width:min(440px,42%);z-index:6;display:flex;flex-direction:column;
+.chpanel{position:absolute;top:0;right:0;bottom:0;width:min(440px,42%);min-width:260px;z-index:6;display:flex;flex-direction:column;
   background:rgba(13,16,20,.94);border-left:1px solid var(--line);padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) 12px}
 .cph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 10px}
-.cph b{font-family:var(--display);font-size:1.6rem}
-.cph button,.sheet-head button{border:0;background:var(--panel);color:var(--fg);border-radius:10px;font:700 1.1rem var(--body);padding:8px 14px;cursor:pointer}
+.cph b{font-family:var(--display);font-size:1.6rem;line-height:1.1}
+.cph button,.sheet-head button{border:0;background:var(--panel);color:var(--fg);border-radius:10px;font:700 1.1rem var(--body);padding:8px 14px;cursor:pointer;flex:none}
 .cpl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
 .cpi{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;border:2px solid transparent;cursor:pointer;color:var(--fg)}
 .cpi .num{width:34px;text-align:right;font-family:var(--display);font-size:1.3rem;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
@@ -157,14 +166,27 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .cpi .nm{flex:1;min-width:0}
 .cpi .nm .t{font-weight:700;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpi .nm .pr{font-size:.9rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpi .tag{font:700 .72rem var(--body);background:var(--accent);color:#fff;border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:.15em}
 .cpi.on{color:var(--accent)}
 .cpi.sel{border-color:var(--accent);background:var(--panel-hi)}
 .cphint{color:var(--muted);font-size:.95rem;text-align:center;padding-top:10px}
 
-/* Stasera in TV */
+/* Riquadro piccolo con un secondo canale */
+.mini{position:absolute;right:14px;bottom:14px;width:28%;min-width:150px;aspect-ratio:16/9;z-index:4;border-radius:10px;overflow:hidden;
+  border:2px solid rgba(255,255,255,.75);box-shadow:0 6px 24px #000a;background:#000;cursor:pointer}
+.mini video{width:100%;height:100%;object-fit:contain;display:block}
+.mini .mini-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c6ccd6;font:600 .9rem var(--body);pointer-events:none}
+.mini .mini-name{position:absolute;left:0;top:0;max-width:75%;padding:3px 8px;background:rgba(0,0,0,.65);color:#fff;font:700 .8rem var(--body);border-bottom-right-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mini-x{position:absolute;right:4px;top:4px;width:30px;height:30px;border:0;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.mini .mini-x .ico{margin:0;width:16px;height:16px}
+.screen.full .mini{right:max(18px,env(safe-area-inset-right,0px));bottom:max(86px,env(safe-area-inset-bottom,0px));width:24%}
+.screen.full.panel .mini{display:none}
+
+/* Finestre: Stasera, Guida completa, Prima di uscire */
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(5,7,10,.72);display:flex;justify-content:flex-end}
 .sheet-box{width:min(600px,100%);height:100%;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) 16px}
+.sheet-box.wide{width:min(760px,100%)}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px}
 .sheet-head b{font-family:var(--display);font-size:1.7rem;line-height:1.1;text-wrap:balance}
 .sheet-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
@@ -175,16 +197,48 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .tn-txt{flex:1;min-width:0}
 .tn-title{font-weight:700;font-size:1.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tn-ch{color:var(--muted);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-day{font-family:var(--display);font-size:1.05rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.gd-row{display:flex;align-items:baseline;gap:14px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.gd-row.past{opacity:.5}
+.gd-row.cur{border-color:var(--accent);background:var(--panel-hi)}
+.gd-time{font-family:var(--display);font-size:1.35rem;font-weight:700;width:56px;flex:none;font-variant-numeric:tabular-nums}
+.gd-title{font-weight:600;font-size:1.05rem;flex:1;min-width:0}
+.out-sec{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.out-h{font-family:var(--display);font-size:1.15rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.wx-today{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:1.05rem;line-height:1.35}
+.wx-today .wxi{width:2.4em;height:2.4em}
+.wx-today b{font-family:var(--display);font-size:1.5rem}
+.eav-wrap{position:relative;width:100%;overflow:hidden;border-radius:10px;background:#000;border:1px solid var(--line)}
+.eav-wrap iframe{position:absolute;top:0;left:0;width:1120px;height:720px;border:0;transform-origin:0 0;background:#000}
+.cams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cam{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;max-width:100%;cursor:pointer;border:1px solid var(--line)}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam span{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 6px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-weight:700;font-size:.95rem}
+.camview{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+.camview video{max-width:100%;max-height:78vh;border-radius:10px;background:#000}
+.camview b{font-family:var(--display);font-size:1.6rem;color:#fff}
+
+/* Salvaschermo con orologio */
+.saver{position:fixed;inset:0;z-index:80;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.saver .sv{display:flex;flex-direction:column;align-items:center;gap:8px;transition:transform 1.5s ease}
+.saver .sv-time{font-family:var(--display);font-weight:700;font-size:clamp(5rem,20vw,14rem);line-height:.95;font-variant-numeric:tabular-nums}
+.saver .sv-date{font-size:clamp(1.2rem,3vw,2.1rem);color:#c6ccd6;text-transform:capitalize}
+.saver .sv-wx{display:flex;align-items:center;gap:12px;font-size:clamp(1.2rem,3vw,2.1rem);color:#c6ccd6;min-height:1.3em}
+.saver .sv-wx .wxi{width:1.3em;height:1.3em}
+.saver .sv-hint{margin-top:22px;color:#5d6674;font-size:1rem}
+.saver.night .sv{opacity:.5}
+
 /* Icone disegnate nella pagina (alcuni simboli non esistono nei caratteri dell'Echo) */
 .ico{width:1.15em;height:1.15em;vertical-align:-0.2em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-right:.35em;flex:none}
 .cph button .ico,.sheet-head button .ico{margin:0}
-@media (prefers-reduced-motion:reduce){ .fsnav,.fsbtn,.toast{transition:none} }
+@media (prefers-reduced-motion:reduce){ .fsnav,.fsbtn,.toast,.saver .sv{transition:none} }
 </style>
 </head>
 <body>
 <header>
-  <div class="hdr-left"><h1><span class="dot"></span>TV Italia</h1><span class="clock" id="clock"></span></div>
+  <div class="hdr-left"><h1><span class="dot"></span>TV Italia</h1><span class="clock" id="clock"></span><span class="wx" id="wx" hidden></span></div>
   <div class="hdr-right">
+    <button class="tvmode" id="outBtn" type="button">🚶 Prima di uscire</button>
     <button class="tvmode" id="tonightBtn" type="button">🌙 Stasera</button>
     <button class="tvmode" id="tvMode" type="button">📺 Modalità TV</button>
     <span class="ver" id="ver"></span>
@@ -196,16 +250,17 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
   <section class="stage" id="stage">
     <div class="screen" id="screen">
       <video id="video" playsinline></video>
+      <div class="mini" id="mini" hidden><video id="miniVideo" muted playsinline></video><span class="mini-load" id="miniLoad">Sintonizzo…</span><span class="mini-name" id="miniName"></span><button class="mini-x" id="miniX" type="button" aria-label="Chiudi il riquadro piccolo"></button></div>
       <button class="fsnav prev" id="fsPrev" type="button" aria-label="Canale precedente">‹</button>
       <button class="fsnav next" id="fsNext" type="button" aria-label="Canale successivo">›</button>
       <button class="fsbtn fslist" id="fsList" type="button">Canali</button>
       <button class="fsbtn fsexit" id="fsExit" type="button">⛶ Esci da schermo intero</button>
       <div class="chpanel" id="chPanel" hidden>
-        <div class="cph"><b>Canali</b><button id="cpClose" type="button" aria-label="Chiudi lista"></button></div>
+        <div class="cph"><b id="cpTitle">Canali</b><button id="cpClose" type="button" aria-label="Chiudi lista"></button></div>
         <div class="cpl" id="cpList"></div>
         <div class="cphint">⏪ ⏩ scorri · ⏯️ scegli</div>
       </div>
-      <div class="toast off" id="toast"><div class="tn"><span class="n" id="toastNum"></span><span id="toastName"></span></div><div class="tp" id="toastProg"></div></div>
+      <div class="toast off" id="toast"><div class="tn"><span class="n" id="toastNum"></span><span id="toastName"></span></div><div class="tp" id="toastProg"></div><div class="tt" id="toastTime"></div><div class="tbar" id="toastBar"><i></i></div><div class="tnx" id="toastNext"></div></div>
       <div class="overlay dim" id="overlay">
         <div class="big" id="ovBig">Scegli un canale</div>
         <div class="small" id="ovSmall">Tocca un canale dall'elenco per guardarlo qui.</div>
@@ -216,9 +271,10 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
       <button class="btn" id="pPrev" type="button" aria-label="Canale precedente">◀</button>
       <button class="btn" id="pNext" type="button" aria-label="Canale successivo">▶</button>
       <button class="btn" id="sleepBtn" type="button" aria-label="Timer di spegnimento">Timer</button>
+      <button class="btn" id="miniBtn" type="button" aria-label="Secondo canale in un riquadro piccolo">Mini</button>
       <button class="btn" id="pFull" type="button">⛶ Intero</button>
     </div>
-    <div class="epg" id="epg"></div>
+    <div class="epg" id="epg" role="button" tabindex="0" aria-label="Guida completa del canale"></div>
     <div id="status">Carico i canali…</div>
   </section>
 
@@ -251,25 +307,34 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
     <div class="side-tools bottom">
       <button class="btn" id="reload" type="button">Aggiorna lista</button>
       <button class="btn" id="editBtn" type="button">Modifica lista</button>
+      <button class="btn" id="lvBtn" type="button">Volume uniforme</button>
     </div>
     <footer>Lista canali: Free-TV/IPTV su GitHub</footer>
   </aside>
 </div>
 
-<div class="sheet" id="tonight" hidden>
-  <div class="sheet-box">
-    <div class="sheet-head"><b id="tonightTitle">Stasera in TV</b><button id="tonightClose" type="button" aria-label="Chiudi"></button></div>
-    <div class="sheet-list" id="tonightList"></div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-box" id="sheetBox">
+    <div class="sheet-head"><b id="sheetTitle"></b><button id="sheetClose" type="button" aria-label="Chiudi"></button></div>
+    <div class="sheet-list" id="sheetList"></div>
   </div>
+</div>
+<div class="camview" id="camView" hidden>
+  <b id="camName"></b>
+  <video id="camVideo" muted loop playsinline></video>
+  <button class="btn" id="camClose" type="button">Chiudi</button>
+</div>
+<div class="saver" id="saver" hidden>
+  <div class="sv" id="sv"><div class="sv-time" id="svTime"></div><div class="sv-date" id="svDate"></div><div class="sv-wx" id="svWx"></div><div class="sv-hint">Tocca lo schermo o un tasto per tornare alla TV</div></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "2.23";
+const VERSION = "3.0";
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
-// Icone disegnate (al posto di simboli come ⏾ ↻ ✎ ✓ ✕ che sull'Echo diventano quadratini)
+// Icone disegnate (al posto di simboli che sull'Echo diventano quadratini)
 const svg = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
   timer:   svg('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/>'),
@@ -278,12 +343,15 @@ const ICON = {
   down:    svg('<path d="M6 9.5l6 6 6-6"/>'),
   check:   svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   close:   svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
-  list:    svg('<path d="M5 7h14M5 12h14M5 17h14"/>')
+  list:    svg('<path d="M5 7h14M5 12h14M5 17h14"/>'),
+  mini:    svg('<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11.5" width="6.5" height="5" rx="1"/>'),
+  sound:   svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+  guide:   svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>')
 };
-$("fsList").innerHTML=ICON.list+"Canali";
-$("cpClose").innerHTML=ICON.close; $("tonightClose").innerHTML=ICON.close;
+$("cpClose").innerHTML=ICON.close; $("sheetClose").innerHTML=ICON.close; $("miniX").innerHTML=ICON.close;
 $("editDone").innerHTML=ICON.check+"Fine"; $("reload").innerHTML=ICON.refresh+"Aggiorna lista";
 $("sleepBtn").innerHTML=ICON.timer+"Timer"; $("editBtn").innerHTML=ICON.edit+"Modifica lista";
+$("fsList").innerHTML=ICON.list+"Canali"; $("miniBtn").innerHTML=ICON.mini+"Mini";
 
 let channels = [];
 let current = -1, urlIdx = 0, hls = null, attempt = 0, onlyFav = false;
@@ -342,7 +410,7 @@ function parse(text){
   const extra = (MY.extra||[]).filter(c=>c && c.name && c.urls && c.urls.length)
     .map((c,i)=>({key:"mio:"+c.name.toLowerCase(), name:c.name, num:999, logo:c.logo||"", national:true, mine:true, order:i, urls:[...c.urls]}));
   const nat = all.filter(c=>c.national && !c.mine).sort((a,b)=>a.num-b.num || a.order-b.order);
-  // canali "accanto": subito dopo un nazionale (es. Rai 3 Campania dopo Rai 3), con lo stesso numero e la stessa guida TV
+  // canali "accanto": subito dopo un nazionale, con lo stesso numero e la stessa guida TV
   (MY.accanto||[]).filter(c=>c && c.name && c.urls && c.urls.length).forEach((c,i)=>{
     const pos=nat.findIndex(x=>x.key===String(c.dopo||"").toLowerCase()), base=pos>=0?nat[pos]:null;
     const ch={key:"accanto:"+c.name.toLowerCase(), name:c.name, num:base?base.num:999, logo:c.logo||(base?base.logo:""),
@@ -497,7 +565,8 @@ function showEpg(){
   const p=list[i], n=list[i+1], pct=Math.min(100,Math.max(0,(t-p[0])/(p[1]-p[0])*100));
   box.innerHTML=`<div class="nowp"><b>Ora</b> ${esc(p[2])} <span class="next">fino alle ${hhmm(p[1])}</span></div>
     <div class="bar"><i style="width:${pct.toFixed(0)}%"></i></div>
-    ${n?`<div class="next">Dopo, alle ${hhmm(n[0])}: ${esc(n[2])}</div>`:""}`;
+    ${n?`<div class="next">Dopo, alle ${hhmm(n[0])}: ${esc(n[2])}</div>`:""}
+    <span class="gbtn">${ICON.guide}Guida</span>`;
 }
 function refreshProgs(){
   document.querySelectorAll(".ch").forEach(el=>{
@@ -542,10 +611,12 @@ function play(idx){
   if(idx<0) idx=channels.length-1;
   if(idx>=channels.length) idx=0;
   clearTimeout(reconnectT); reconnectT=null; reconnecting=false; reconnectN=0;
-  sleeping=false;
+  sleeping=false; lastAct=Date.now(); hideSaver();
   current=idx; urlIdx=0;
+  if(idx===miniIdx) stopMini();
   $("nowName").textContent=channels[idx].name; $("liveBadge").hidden=true;
   store("lastCh", channels[idx].key); showEpg(); toast(channels[idx]);
+  lvFastUntil=Date.now()+3000; loud=null;
   render(); followPlaying();
   tryUrl();
 }
@@ -631,12 +702,62 @@ async function keepAwake(){
   }catch(e){}
 }
 function releaseAwake(){ try{ if(wakeLock) wakeLock.release(); }catch(e){} wakeLock=null; }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ lastProgress=Date.now(); if(live) keepAwake(); } });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ lastProgress=Date.now(); if(live) keepAwake(); if(ac && ac.state==="suspended") ac.resume().catch(()=>{}); } });
 
 $("screen").addEventListener("click",()=>{
   if(sleeping && current>=0){ play(current); return; }
   if(video.muted && current>=0){ video.muted=false; status("In onda: "+channels[current].name); }
 });
+
+/* ---------- Volume uniforme: misura l'audio e lo corregge piano piano (smorza i picchi delle pubblicità) ---------- */
+let lvOn = store("leveler")!==false;   // acceso, se non lo spegni
+let ac=null, srcNode=null, compNode=null, gainNode=null, anNode=null, loud=null, gainDb=0, lvFastUntil=0;
+const LV_TARGET=-26, lvBuf=new Float32Array(2048);
+function lvLabel(){ const b=$("lvBtn"); b.innerHTML=ICON.sound+"Volume uniforme: "+(lvOn?"sì":"no"); b.classList.toggle("on",lvOn); }
+// si può attivare solo dopo un tocco o un tasto (regola dei browser per l'audio)
+function armAudio(){
+  if(srcNode){ if(ac.state==="suspended") ac.resume().catch(()=>{}); return; }
+  if(!lvOn || !(window.Hls && Hls.isSupported())) return;
+  if(navigator.userActivation && !navigator.userActivation.isActive) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    ac=new AC();
+    srcNode=ac.createMediaElementSource(video);
+    compNode=ac.createDynamicsCompressor();
+    compNode.threshold.value=-28; compNode.knee.value=10; compNode.ratio.value=3; compNode.attack.value=0.005; compNode.release.value=0.3;
+    gainNode=ac.createGain(); anNode=ac.createAnalyser(); anNode.fftSize=2048;
+    connectAudio();
+    ac.resume().catch(()=>{});
+    setInterval(levelTick,200);
+  }catch(e){ srcNode=null; }
+}
+function connectAudio(){
+  if(!srcNode) return;
+  try{ srcNode.disconnect(); compNode.disconnect(); gainNode.disconnect(); }catch(e){}
+  if(lvOn){ srcNode.connect(compNode); compNode.connect(anNode); compNode.connect(gainNode); gainNode.connect(ac.destination); }
+  else srcNode.connect(ac.destination);
+}
+function levelTick(){
+  if(!lvOn || !anNode || video.paused || !live) return;
+  anNode.getFloatTimeDomainData(lvBuf);
+  let s=0; for(let i=0;i<lvBuf.length;i++) s+=lvBuf[i]*lvBuf[i];
+  const db=10*Math.log10(s/lvBuf.length+1e-12);
+  if(db<-55) return;                                   // silenzio: non si tocca nulla
+  const fast=Date.now()<lvFastUntil;                   // appena cambiato canale si adatta più in fretta
+  loud = loud===null ? db : loud + (db-loud)*(fast?0.25:0.06);
+  const want=Math.max(-10, Math.min(8, LV_TARGET-loud));
+  const step = want>gainDb ? (fast?0.6:0.15) : (fast?1.2:0.6);   // abbassa in fretta, alza piano
+  gainDb += Math.max(-step, Math.min(step, want-gainDb));
+  gainNode.gain.setTargetAtTime(Math.pow(10,gainDb/20), ac.currentTime, 0.1);
+}
+["pointerdown","keydown","click"].forEach(ev=>addEventListener(ev,armAudio,{capture:true}));
+$("lvBtn").onclick=()=>{
+  lvOn=!lvOn; store("leveler",lvOn);
+  if(lvOn) armAudio();
+  connectAudio(); if(!lvOn && gainNode) gainNode.gain.value=1;
+  lvLabel(); notice(lvOn?"Volume uniforme attivo":"Volume uniforme spento");
+};
+lvLabel();
 
 // Ordine dei canali per le frecce: prima i nazionali, poi "I miei canali"; niente canali nascosti o che non vanno.
 // Con "Solo preferiti" attivo, solo i preferiti.
@@ -669,20 +790,30 @@ function fullChanged(){
 document.addEventListener("fullscreenchange",fullChanged); document.addEventListener("webkitfullscreenchange",fullChanged);
 $("screen").addEventListener("pointermove",wake);
 
-// Scritta con numero e nome del canale quando cambi; notice() per i messaggi brevi
+/* ---------- Riquadro con il nome del canale: numero, programma, orario, quanto manca e cosa c'è dopo ---------- */
 let toastT=null;
-function showToast(){ $("toast").classList.remove("off"); clearTimeout(toastT); toastT=setTimeout(()=>$("toast").classList.add("off"),3500); }
+function showToast(ms){ $("toast").classList.remove("off"); clearTimeout(toastT); toastT=setTimeout(()=>$("toast").classList.add("off"),ms||3500); }
 function toast(ch){
   $("toast").classList.remove("msg");
   $("toastNum").textContent = ch.num<999 ? ch.num : "";
   $("toastName").textContent = ch.name;
-  const p = nowProg(ch); $("toastProg").textContent = p ? p[2] : "";
-  showToast();
+  const t=Date.now()/1000, list=progsOf(ch), i=list.findIndex(p=>p[0]<=t && p[1]>t), p=i>=0?list[i]:null, n=i>=0?list[i+1]:null;
+  $("toastProg").textContent = p ? p[2] : "";
+  if(p){
+    const left=Math.max(1,Math.round((p[1]-t)/60));
+    $("toastTime").textContent=hhmm(p[0])+" – "+hhmm(p[1])+" · finisce tra "+(left>=60?Math.floor(left/60)+" h "+(left%60)+" min":left+" min");
+    $("toastBar").firstElementChild.style.width=Math.min(100,Math.max(0,(t-p[0])/(p[1]-p[0])*100)).toFixed(0)+"%";
+  }
+  $("toastTime").hidden=!p; $("toastBar").hidden=!p;
+  $("toastNext").textContent = n ? "Dopo, alle "+hhmm(n[0])+": "+n[2] : "";
+  $("toastNext").hidden=!n;
+  showToast(p?4500:3500);
 }
 function notice(text){
   $("toast").classList.add("msg");
   $("toastNum").textContent=""; $("toastName").textContent=text; $("toastProg").textContent="";
-  showToast();
+  $("toastTime").hidden=true; $("toastBar").hidden=true; $("toastNext").hidden=true;
+  showToast(3500);
 }
 
 // "Intero": la pagina allarga il video su tutto lo schermo (funziona anche dentro la Modalità TV).
@@ -744,7 +875,22 @@ $("tvMode").onclick=()=>{
 function tvModeLabel(){ const on=!!fsEl(); $("tvMode").classList.toggle("on",on); $("tvMode").innerHTML= on?ICON.close+"Esci da Modalità TV":"📺 Modalità TV"; }
 document.addEventListener("fullscreenchange",tvModeLabel); document.addEventListener("webkitfullscreenchange",tvModeLabel);
 
-/* ---------- Stasera in TV: la prima serata di ogni canale, presa dalla guida ---------- */
+/* ---------- Finestre a destra: Stasera, Guida completa, Prima di uscire ---------- */
+function sheetOpen(){ return !$("sheet").hidden; }
+function openSheet(title, build, wide){
+  closeCam(); clearInterval(camTimer); camTimer=null;
+  $("sheetTitle").textContent=title;
+  $("sheetBox").classList.toggle("wide", !!wide);
+  const box=$("sheetList"); box.innerHTML=""; box.scrollTop=0;
+  $("sheet").hidden=false; hideSaver();
+  build(box);
+}
+function closeSheet(){ $("sheet").hidden=true; $("sheetList").innerHTML=""; clearInterval(camTimer); camTimer=null; closeCam(); }
+$("sheetClose").onclick=closeSheet;
+$("sheet").addEventListener("click",e=>{ if(e.target===$("sheet")) closeSheet(); });
+addEventListener("resize",()=>{ if(sheetOpen()) fitEav(); });
+
+// Stasera in TV: la prima serata di ogni canale, presa dalla guida
 function tonightDay(){ const d=new Date(); if(d.getHours()*60+d.getMinutes() >= 23*60+30) d.setDate(d.getDate()+1); return d; }
 function at(d,h,m){ const x=new Date(d); x.setHours(h,m,0,0); return x.getTime()/1000; }
 function primeTime(ch, d){
@@ -755,37 +901,174 @@ function primeTime(ch, d){
   if(cands.length) return cands.reduce((x,y)=> (y[1]-y[0])>(x[1]-x[0]) ? y : x);
   return list.find(p=>p[0]<=mid && p[1]>mid) || null;
 }
-function tonightOpen(){ return !$("tonight").hidden; }
 function openTonight(){
   const d=tonightDay(), today=new Date().toDateString()===d.toDateString();
-  $("tonightTitle").textContent=(today?"Stasera in TV":"Domani sera in TV")+" · "+d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
-  const box=$("tonightList"); box.innerHTML="";
-  const t=Date.now()/1000; let n=0;
-  zapAll().forEach(i=>{
-    const c=channels[i]; if(c.epgAs) return;            // niente doppioni (Rai 3 Campania ha la guida di Rai 3)
-    const p=primeTime(c,d); if(!p) return;
-    n++;
-    const onAir = p[0]<=t && p[1]>t;
-    const r=document.createElement("div");
-    r.className="tn-row"+(onAir?" live":""); r.tabIndex=0; r.setAttribute("role","button");
-    r.innerHTML=`<span class="tn-time">${hhmm(p[0])}</span>
-      <div class="logo">${logoHtml(c)}</div>
-      <div class="tn-txt"><div class="tn-title">${esc(p[2])}</div>
-      <div class="tn-ch">${c.num<999?c.num+" · ":""}${esc(c.name)} · fino alle ${hhmm(p[1])}</div></div>
-      ${onAir?'<span class="badge">IN ONDA</span>':''}`;
-    logoFallback(r, c);
-    const go=()=>{ closeTonight(); play(i); };
-    r.onclick=go;
-    r.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
-    box.appendChild(r);
+  openSheet((today?"Stasera in TV":"Domani sera in TV")+" · "+d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}), box=>{
+    const t=Date.now()/1000; let n=0;
+    zapAll().forEach(i=>{
+      const c=channels[i]; if(c.epgAs) return;            // niente doppioni
+      const p=primeTime(c,d); if(!p) return;
+      n++;
+      const onAir = p[0]<=t && p[1]>t;
+      const r=document.createElement("div");
+      r.className="tn-row"+(onAir?" live":""); r.tabIndex=0; r.setAttribute("role","button");
+      r.innerHTML=`<span class="tn-time">${hhmm(p[0])}</span>
+        <div class="logo">${logoHtml(c)}</div>
+        <div class="tn-txt"><div class="tn-title">${esc(p[2])}</div>
+        <div class="tn-ch">${c.num<999?c.num+" · ":""}${esc(c.name)} · fino alle ${hhmm(p[1])}</div></div>
+        ${onAir?'<span class="badge">IN ONDA</span>':''}`;
+      logoFallback(r, c);
+      const go=()=>{ closeSheet(); play(i); };
+      r.onclick=go;
+      r.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
+      box.appendChild(r);
+    });
+    if(!n) box.innerHTML='<div class="note">La guida TV non è ancora pronta. Riprova tra poco.</div>';
   });
-  if(!n) box.innerHTML='<div class="note">La guida TV non è ancora pronta. Riprova tra poco.</div>';
-  $("tonight").hidden=false; box.scrollTop=0;
 }
-function closeTonight(){ $("tonight").hidden=true; }
 $("tonightBtn").onclick=openTonight;
-$("tonightClose").onclick=closeTonight;
-$("tonight").addEventListener("click",e=>{ if(e.target===$("tonight")) closeTonight(); });
+
+// Guida completa del canale in onda: tutti i programmi da mezzanotte a domani
+function dayLabel(d){
+  const today=new Date(), tm=new Date(); tm.setDate(today.getDate()+1);
+  if(d.toDateString()===today.toDateString()) return "Oggi";
+  if(d.toDateString()===tm.toDateString()) return "Domani";
+  return d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric"});
+}
+function openGuide(){
+  const ch=channels[current]; if(!ch) return;
+  const list=progsOf(ch);
+  openSheet("Guida di "+ch.name, box=>{
+    if(!list.length){ box.innerHTML='<div class="note">Per questo canale la guida TV non c\'è.</div>'; return; }
+    const t=Date.now()/1000, midnight=new Date().setHours(0,0,0,0)/1000; let lastDay="", nowEl=null;
+    list.forEach(p=>{
+      const d=new Date(Math.max(p[0],midnight)*1000), day=d.toDateString();
+      if(day!==lastDay){ lastDay=day; const h=document.createElement("div"); h.className="gd-day"; h.textContent=dayLabel(d); box.appendChild(h); }
+      const isNow=p[0]<=t && p[1]>t, past=p[1]<=t;
+      const r=document.createElement("div");
+      r.className="gd-row"+(isNow?" cur":"")+(past?" past":"");
+      r.innerHTML=`<span class="gd-time">${hhmm(p[0])}</span><span class="gd-title">${esc(p[2])}</span>${isNow?'<span class="badge">ORA</span>':''}`;
+      box.appendChild(r); if(isNow) nowEl=r;
+    });
+    if(nowEl) requestAnimationFrame(()=>{ box.scrollTop += nowEl.getBoundingClientRect().top - box.getBoundingClientRect().top - 70; });
+  });
+}
+$("epg").addEventListener("click",()=>{ if(current>=0 && $("epg").innerHTML) openGuide(); });
+$("epg").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ") && current>=0){ e.preventDefault(); openGuide(); } });
+
+/* ---------- Meteo di Napoli (Open-Meteo, gratuito) ---------- */
+const WX_URL="https://api.open-meteo.com/v1/forecast?latitude=40.81&longitude=14.17&current=temperature_2m,weather_code,is_day"
+  +"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=precipitation_probability&forecast_days=1&timezone=Europe%2FRome";
+let wx=null;
+const WX_SUN='<circle cx="12" cy="12" r="4.2" fill="#ffc531"/><g stroke="#ffc531" stroke-width="2" stroke-linecap="round"><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g>';
+const WX_MOON='<path d="M18.5 14.8A7.3 7.3 0 0 1 9.2 5.5a7.3 7.3 0 1 0 9.3 9.3z" fill="#d6dde8"/>';
+const WX_CLOUD='<path d="M7.2 19h10a3.8 3.8 0 0 0 .4-7.6 5.6 5.6 0 0 0-10.8-1.2A4.4 4.4 0 0 0 7.2 19z" fill="#c6ccd6"/>';
+const WX_CLOUD_HI='<path d="M7.2 15.5h10a3.6 3.6 0 0 0 .4-7.2 5.4 5.4 0 0 0-10.4-1.1A4.2 4.2 0 0 0 7.2 15.5z" fill="#c6ccd6"/>';
+const WX_RAIN='<g stroke="#2f8cff" stroke-width="2" stroke-linecap="round"><path d="M8.5 18.5l-1 2.5M12.5 18.5l-1 2.5M16.5 18.5l-1 2.5"/></g>';
+const WX_SNOW='<g fill="#ffffff"><circle cx="8" cy="19.5" r="1.3"/><circle cx="12" cy="21" r="1.3"/><circle cx="16" cy="19.5" r="1.3"/></g>';
+const WX_BOLT='<path d="M12.8 15.5l-2.8 4.3h2.6l-1 3.4 4.2-5.2h-2.7l1.5-2.5z" fill="#ffc531"/>';
+const WX_FOG='<g stroke="#c6ccd6" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M6 13h12M4 17h16"/></g>';
+function wxIcon(code, day){
+  const c=+code; let inner;
+  if(c===0) inner = day?WX_SUN:WX_MOON;
+  else if(c<=2) inner = '<g transform="translate(-3 -3) scale(.8)">'+(day?WX_SUN:WX_MOON)+'</g><g transform="translate(3 2.5) scale(.85)">'+WX_CLOUD+'</g>';
+  else if(c===3) inner = WX_CLOUD;
+  else if(c===45||c===48) inner = WX_FOG;
+  else if(c>=95) inner = WX_CLOUD_HI+WX_BOLT;
+  else if((c>=71&&c<=77)||c===85||c===86) inner = WX_CLOUD_HI+WX_SNOW;
+  else inner = WX_CLOUD_HI+WX_RAIN;          // pioviggine, pioggia, rovesci
+  return `<svg class="wxi" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+}
+function wxText(code){ const c=+code; return c===0?"Sereno":c<=2?"Poco nuvoloso":c===3?"Nuvoloso":(c===45||c===48)?"Nebbia":c>=95?"Temporale":((c>=71&&c<=77)||c===85||c===86)?"Neve":c<=57?"Pioviggine":"Pioggia"; }
+async function loadWx(){
+  try{ const r=await fetch(WX_URL,{cache:"no-store"}); if(!r.ok) throw 0; wx=await r.json(); store("wxCache",{t:Date.now(),d:wx}); }
+  catch(e){ const c=store("wxCache"); if(c && Date.now()-c.t<3*3600*1000) wx=c.d; }
+  showWx();
+}
+function showWx(){
+  const el=$("wx");
+  if(!wx || !wx.current){ el.hidden=true; return; }
+  el.innerHTML=wxIcon(wx.current.weather_code, wx.current.is_day)+Math.round(wx.current.temperature_2m)+"°";
+  el.title=wxText(wx.current.weather_code)+" a Napoli";
+  el.hidden=false;
+  if(saverOn) saverTick();
+  if($("wxToday")) showWxToday();
+}
+function rainFrom(){
+  // la prima ora (da adesso) con pioggia probabile almeno al 50%
+  if(!wx || !wx.hourly) return null;
+  const now=Date.now();
+  for(let i=0;i<wx.hourly.time.length;i++){
+    const t=new Date(wx.hourly.time[i]).getTime();
+    if(t+3600*1000<now) continue;
+    if((wx.hourly.precipitation_probability[i]||0)>=50) return wx.hourly.time[i].slice(11,16);
+  }
+  return null;
+}
+function showWxToday(){
+  const el=$("wxToday"); if(!el) return;
+  if(!wx || !wx.daily){ el.innerHTML='<span class="note">Meteo non disponibile in questo momento.</span>'; return; }
+  const d=wx.daily, rf=rainFrom();
+  el.innerHTML=wxIcon(d.weather_code[0],1)+`<div><b>${Math.round(d.temperature_2m_min[0])}° – ${Math.round(d.temperature_2m_max[0])}°</b> · ${wxText(d.weather_code[0])}<br>
+    <span class="note">Adesso ${Math.round(wx.current.temperature_2m)}° · pioggia fino al ${d.precipitation_probability_max[0]??0}%${rf?" · probabile dalle "+rf:""}</span></div>`;
+}
+loadWx(); setInterval(loadWx, 30*60*1000);
+
+/* ---------- Prima di uscire: meteo di oggi, Cumana in tempo reale, webcam della tangenziale ---------- */
+const EAV_URL="https://orariotreni.eavsrl.it/teleindicatori/?stazione=823&tipo=P";
+const CAM_API="https://servizi.autostrade.it/bws-info/tlcXML?op=jtlcTmb&appName=BAU&codArea=TGN", CAM_BASE="https://video.autostrade.it/";
+// le tue telecamere, nell'ordine del tragitto (si cercano per nome perché i codici dei video cambiano)
+// se una telecamera sparisce dall'elenco di Autostrade si usa quella "di riserva" più vicina
+const WEBCAMS=[ {nome:"Corso Malta", cerca:["corso malta est"]},
+                {nome:"Galleria Capodimonte", cerca:["16+800","capodimonte ovest"]},
+                {nome:"Camaldolilli", cerca:["camaldolilli ovest"], riserva:{nome:"Camaldoli", cerca:["tc 15 camaldoli"]}},
+                {nome:"Fuorigrotta", cerca:["fuorigrotta (stazione)"]} ];
+let camTimer=null, camList=[];
+function openOut(){
+  openSheet("Prima di uscire", box=>{
+    box.innerHTML=`
+      <div class="out-sec"><div class="out-h">Meteo a Napoli</div><div class="wx-today" id="wxToday"></div></div>
+      <div class="out-sec"><div class="out-h">Cumana · partenze da La Trencia</div>
+        <div class="eav-wrap" id="eavWrap"><iframe id="eavFrame" title="Partenze da La Trencia in tempo reale" src="${EAV_URL}"></iframe></div>
+        <div class="note">Tabellone EAV in tempo reale, con i treni nelle due direzioni: i tuoi sono quelli per MONTESANTO. RIT. sono i minuti di ritardo.</div></div>
+      <div class="out-sec"><div class="out-h">Tangenziale · webcam</div><div class="cams" id="cams"></div>
+        <div class="note">Tocca una webcam per vedere il video. Le foto si aggiornano da sole ogni 2 minuti.</div></div>`;
+    showWxToday(); fitEav(); loadCams();
+    camTimer=setInterval(loadCams, 2*60*1000);
+  }, true);
+}
+function fitEav(){
+  const w=$("eavWrap"), f=$("eavFrame"); if(!w || !f) return;
+  const s=w.clientWidth/1120;
+  f.style.transform=`scale(${s})`; w.style.height=Math.round(545*s)+"px";
+}
+async function loadCams(){
+  try{ const r=await fetch(CAM_API+"&t="+Date.now(),{cache:"no-store"}); if(r.ok) camList=await r.json(); }catch(e){}
+  renderCams();
+}
+function findCam(w){ return camList.find(x=>{ const s=String(x.des||"").toLowerCase(); return w.cerca.every(k=>s.includes(k)); }); }
+function renderCams(){
+  const g=$("cams"); if(!g) return;
+  g.innerHTML="";
+  const bust="?t="+Math.floor(Date.now()/60000);     // gli indirizzi delle foto non cambiano: così non si vede una foto vecchia
+  WEBCAMS.forEach(w=>{
+    let c=findCam(w), nome=w.nome;
+    if(!c && w.riserva){ c=findCam(w.riserva); nome=w.riserva.nome; }
+    const el=document.createElement("div");
+    el.className="cam"; el.tabIndex=0; el.setAttribute("role","button");
+    if(c){
+      el.innerHTML=`<img alt="" src="${esc(CAM_BASE+c.thumb+bust)}"><span>${esc(nome)}</span>`;
+      const go=()=>openCam(nome, CAM_BASE+c.video+bust);
+      el.onclick=go; el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
+    }else el.innerHTML=`<span>${esc(nome)}: non disponibile</span>`;
+    g.appendChild(el);
+  });
+}
+function openCam(name, url){ const v=$("camVideo"); $("camName").textContent=name; v.src=url; $("camView").hidden=false; v.play().catch(()=>{}); }
+function closeCam(){ const v=$("camVideo"); if($("camView").hidden) return; v.pause(); v.removeAttribute("src"); v.load(); $("camView").hidden=true; }
+$("camClose").onclick=closeCam;
+$("camView").addEventListener("click",e=>{ if(e.target===$("camView")) closeCam(); });
+$("outBtn").onclick=openOut;
 
 /* ---------- Timer di spegnimento: 30, 60, 90 minuti ---------- */
 let sleepEnd=0, sleepWarned=false;
@@ -808,11 +1091,12 @@ $("sleepBtn").onclick=()=>{
 function goToSleep(){
   sleepEnd=0; sleepLabel(); sleeping=true;
   clearTimeout(reconnectT); reconnectT=null; reconnecting=false;
-  attempt++; stop(); $("liveBadge").hidden=true;
+  attempt++; stop(); stopMini(); $("liveBadge").hidden=true;
   closePanel();
   overlay("Buonanotte 🌙","Il timer ha spento la TV. Tocca lo schermo o un canale per riaccendere.");
   status("Spenta dal timer.");
   releaseAwake();
+  lastAct=Date.now()-SAVER_AFTER+15000;      // dopo 15 secondi parte l'orologio
 }
 setInterval(()=>{
   if(!sleepEnd) return;
@@ -822,12 +1106,73 @@ setInterval(()=>{
   sleepLabel();
 }, 5000);
 
+/* ---------- Secondo canale in un riquadro piccolo (muto, qualità bassa per non appesantire) ---------- */
+const miniVideo=$("miniVideo");
+miniVideo.addEventListener("playing",()=>{ $("miniLoad").hidden=true; });
+let miniIdx=-1, miniHls=null, miniFails=0;
+function startMini(i){
+  stopMini(); if(i<0 || i===current) return;
+  miniIdx=i; miniFails=0;
+  $("miniName").textContent=channels[i].name; $("mini").hidden=false;
+  $("miniBtn").classList.add("on");
+  loadMini(0);
+}
+function loadMini(u){
+  const ch=channels[miniIdx]; if(!ch) return;
+  if(miniHls){ miniHls.destroy(); miniHls=null; }
+  miniVideo.muted=true; $("miniLoad").hidden=false;
+  const url=ch.urls[u % ch.urls.length];
+  if(window.Hls && Hls.isSupported()){
+    const h=new Hls({capLevelToPlayerSize:true, startLevel:0, maxBufferLength:10, maxMaxBufferLength:20, manifestLoadingMaxRetry:2, levelLoadingMaxRetry:2});
+    miniHls=h;
+    h.on(Hls.Events.ERROR,(_,d)=>{
+      if(!d.fatal || miniHls!==h) return;
+      if(++miniFails>4){ notice(ch.name+": il riquadro piccolo non riesce a collegarsi"); stopMini(); return; }
+      setTimeout(()=>{ if(miniHls===h) loadMini(u+1); }, 4000);
+    });
+    h.on(Hls.Events.MANIFEST_PARSED,()=>miniVideo.play().catch(()=>{}));
+    h.loadSource(url); h.attachMedia(miniVideo);
+  }else{ miniVideo.src=url; miniVideo.play().catch(()=>{}); }
+}
+function stopMini(){
+  if(miniHls){ miniHls.destroy(); miniHls=null; }
+  miniVideo.removeAttribute("src"); miniVideo.load();
+  miniIdx=-1; $("mini").hidden=true; $("miniBtn").classList.remove("on");
+}
+function swapMini(){ if(miniIdx<0 || current<0) return; const a=current, b=miniIdx; stopMini(); play(b); startMini(a); }
+$("mini").addEventListener("click",e=>{ e.stopPropagation(); if(e.target.closest(".mini-x")){ stopMini(); return; } swapMini(); });
+$("miniBtn").onclick=()=>{ if(miniIdx>=0){ stopMini(); return; } if(current<0){ notice("Prima scegli il canale grande"); return; } openPanel("mini"); };
+
+/* ---------- Salvaschermo: orologio grande con data e meteo quando la TV è spenta ---------- */
+const SAVER_AFTER=60*1000;
+let lastAct=Date.now(), saverOn=false, saverMin=-1, justWoke=0;
+function tvIdle(){ return current<0 || sleeping; }
+function showSaver(){ saverOn=true; $("saver").hidden=false; saverTick(); }
+function hideSaver(){ if(!saverOn) return; saverOn=false; $("saver").hidden=true; }
+function saverTick(){
+  const d=new Date();
+  $("svTime").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+  $("svDate").textContent=d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+  $("svWx").innerHTML=(wx && wx.current) ? wxIcon(wx.current.weather_code, wx.current.is_day)+Math.round(wx.current.temperature_2m)+"° · "+wxText(wx.current.weather_code) : "";
+  const h=d.getHours(); $("saver").classList.toggle("night", h>=23 || h<7);
+  // ogni minuto si sposta di poco, per non lasciare l'impronta sullo schermo
+  if(d.getMinutes()!==saverMin){ saverMin=d.getMinutes(); $("sv").style.transform=`translate(${Math.round(Math.random()*40-20)}px,${Math.round(Math.random()*30-15)}px)`; }
+}
+addEventListener("pointerdown",()=>{ lastAct=Date.now(); },{capture:true,passive:true});
+addEventListener("keydown",()=>{ lastAct=Date.now(); if(saverOn){ hideSaver(); justWoke=Date.now(); } },{capture:true});
+$("saver").addEventListener("click",e=>{ e.stopPropagation(); lastAct=Date.now(); hideSaver(); });
+setInterval(()=>{
+  if(saverOn){ saverTick(); if(!tvIdle()) hideSaver(); return; }
+  if(tvIdle() && Date.now()-lastAct>SAVER_AFTER && !sheetOpen() && $("camView").hidden && !panelOpen) showSaver();
+}, 2000);
+
 /* ---------- Telecomando ---------- */
 // Freccia destra = canale successivo, freccia sinistra = precedente. Valgono anche ⏩ / ⏪ e CH+ / CH-.
 const NEXT_KEYS=["ArrowRight","Right","MediaFastForward","MediaTrackNext","ChannelUp","PageUp"];
 const PREV_KEYS=["ArrowLeft","Left","MediaRewind","MediaTrackPrevious","ChannelDown","PageDown"];
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape" && tonightOpen()){ closeTonight(); return; }
+  if(Date.now()-justWoke<400) return;                       // il tasto è servito solo a spegnere l'orologio
+  if(e.key==="Escape"){ if(!$("camView").hidden){ closeCam(); return; } if(sheetOpen()){ closeSheet(); return; } }
   const k=e.key, c=e.keyCode;
   const isNext = NEXT_KEYS.includes(k) || c===39 || c===228 || c===166;
   const isPrev = PREV_KEYS.includes(k) || c===37 || c===227 || c===167;
@@ -836,26 +1181,28 @@ document.addEventListener("keydown",e=>{
   const isMenu = ["ContextMenu","Menu","Guide","TV","Info","LiveContent"].includes(k) || ([82,93,172,170,457,458].includes(c) && k.length!==1);
   if(!isNext && !isPrev && !isPause && !isMenu) return;
   e.preventDefault(); wake();
-  if(isMenu){ if(tonightOpen()) closeTonight(); else panelOpen ? closePanel() : openPanel(); return; }
+  if(isMenu){ if(sheetOpen()) closeSheet(); else panelOpen ? closePanel() : openPanel(); return; }
   if(isPause){ playPauseKey(); return; }
   if(isNext) nextKey(); else prevKey();
 });
 
-// Lista canali sopra il video (si apre con ▶❚❚, ☰ o il pulsante "Canali")
-let panelOpen=false, panelSel=0, panelSeq=[], panelT=null;
+// Lista canali sopra il video (si apre con ▶❚❚, ☰ o il pulsante "Canali"); con "Mini" serve a scegliere il canale piccolo
+let panelOpen=false, panelSel=0, panelSeq=[], panelT=null, panelMode="zap";
 function panelTimer(){ clearTimeout(panelT); panelT=setTimeout(closePanel,12000); }
-function openPanel(){
-  panelSeq=sequence(); if(!panelSeq.length) return;
-  panelSel=Math.max(0,panelSeq.indexOf(current));
+function openPanel(mode){
+  panelMode=mode||"zap";
+  panelSeq=sequence().filter(i=>panelMode!=="mini" || i!==current); if(!panelSeq.length) return;
+  $("cpTitle").textContent = panelMode==="mini" ? "Canale per il riquadro piccolo" : "Canali";
+  panelSel=Math.max(0,panelSeq.indexOf(panelMode==="mini" ? miniIdx : current));
   const box=$("cpList"); box.innerHTML="";
   panelSeq.forEach((i,k)=>{
     const c=channels[i], p=nowProg(c), d=document.createElement("div");
     d.className="cpi"+(i===current?" on":"")+(k===panelSel?" sel":"");
     d.innerHTML=`<span class="num">${c.num<999?c.num:""}</span>
       <div class="logo">${logoHtml(c)}</div>
-      <div class="nm"><div class="t">${esc(c.name)}</div><div class="pr">${esc(p?p[2]:"")}</div></div>`;
+      <div class="nm"><div class="t">${esc(c.name)}${i===miniIdx?'<span class="tag">piccolo</span>':''}</div><div class="pr">${esc(p?p[2]:"")}</div></div>`;
     logoFallback(d, c);
-    d.onclick=e=>{ e.stopPropagation(); closePanel(); play(i); };
+    d.onclick=e=>{ e.stopPropagation(); choosePanel(i); };
     box.appendChild(d);
   });
   $("chPanel").hidden=false; panelOpen=true; $("screen").classList.add("panel");
@@ -871,15 +1218,24 @@ function movePanel(d){
   box.children[panelSel].scrollIntoView({block:"nearest"});
   panelTimer();
 }
-function confirmPanel(){ const i=panelSeq[panelSel]; closePanel(); if(i!==current || sleeping) play(i); }
+function choosePanel(i){
+  closePanel();
+  if(panelMode==="mini"){ startMini(i); return; }
+  if(i===miniIdx){ swapMini(); return; }              // scegliere il canale piccolo lo porta in grande
+  if(i!==current || sleeping) play(i);
+}
+function confirmPanel(){ choosePanel(panelSeq[panelSel]); }
+function remoteWoke(){ lastAct=Date.now(); if(saverOn){ hideSaver(); return true; } return false; }
 function playPauseKey(){
+  if(remoteWoke()) return;
   wake();
-  if(tonightOpen()){ closeTonight(); return; }
+  if(!$("camView").hidden){ closeCam(); return; }
+  if(sheetOpen()){ closeSheet(); return; }
   if(sleeping && current>=0 && !panelOpen){ play(current); return; }
   panelOpen ? confirmPanel() : openPanel();
 }
-function nextKey(){ wake(); if(tonightOpen()){ $("tonightList").scrollBy({top:160}); return; } panelOpen ? movePanel(1) : step(1); }
-function prevKey(){ wake(); if(tonightOpen()){ $("tonightList").scrollBy({top:-160}); return; } panelOpen ? movePanel(-1) : step(-1); }
+function nextKey(){ if(remoteWoke()) return; wake(); if(sheetOpen()){ $("sheetList").scrollBy({top:160}); return; } panelOpen ? movePanel(1) : step(1); }
+function prevKey(){ if(remoteWoke()) return; wake(); if(sheetOpen()){ $("sheetList").scrollBy({top:-160}); return; } panelOpen ? movePanel(-1) : step(-1); }
 $("fsList").onclick=e=>{ e.stopPropagation(); wake(); panelOpen ? closePanel() : openPanel(); };
 $("cpClose").onclick=e=>{ e.stopPropagation(); closePanel(); };
 $("chPanel").addEventListener("click",e=>e.stopPropagation());
@@ -952,7 +1308,7 @@ async function checkUpdate(){
     const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});
     const m=(await r.text()).match(/const VERSION = "([\d.]+)"/);
     if(!m || !newer(m[1],VERSION)) return;
-    if(current<0 || video.paused){ reloadFresh(); return; }
+    if((current<0 || video.paused) && !sheetOpen()){ reloadFresh(); return; }
     const u=$("upd"); u.textContent="Nuova versione "+m[1]+": tocca per aggiornare"; u.hidden=false;
   }catch(e){}
 }

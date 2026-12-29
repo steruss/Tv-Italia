@@ -2,6 +2,11 @@
 Gira su GitHub Actions ogni 3 ore. Usa solo la libreria standard di Python."""
 import gzip, json, os, re, sys, time, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
+try:
+    from zoneinfo import ZoneInfo
+    ROMA = ZoneInfo("Europe/Rome")
+except Exception:  # se manca il fuso orario sul server, basta l'ora solare italiana
+    ROMA = timezone(timedelta(hours=1))
 
 PLAYLIST = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8"
 EPG = "https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz"
@@ -101,6 +106,8 @@ for name, tid in wanted:
 
 now = datetime.now(timezone.utc)
 end = now + timedelta(hours=HOURS)
+# si tengono anche i programmi già andati in onda da mezzanotte (per la "guida completa" del canale)
+start = datetime.now(ROMA).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
 byid = {}
 for p in root.findall("programme"):
     cid = p.get("channel")
@@ -111,7 +118,7 @@ for p in root.findall("programme"):
         a, b = ptime(p.get("start")), ptime(p.get("stop"))
     except Exception:
         continue
-    if b <= now or a >= end:
+    if b <= start or a >= end:
         continue
     title = (p.findtext("title") or "").strip()
     for name in names:
