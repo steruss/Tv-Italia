@@ -262,14 +262,14 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "2.21";
+const VERSION = "2.22";
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
 
 let channels = [];
 let current = -1, urlIdx = 0, hls = null, attempt = 0, onlyFav = false;
-let MY = { extra: [], dallaLista: [], accanto: [] };   // "I miei canali" e canali extra: arrivano da miei-canali.json
+let MY = { extra: [], dallaLista: [], accanto: [], linkPrima: [] };   // "I miei canali" e canali extra: arrivano da miei-canali.json
 let mineOpen = false, editing = false;
 
 function store(k, v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -310,6 +310,12 @@ function parse(text){
     const ch = map.get(key);
     if(/relinker/i.test(url)) ch.urls.push(url); else ch.urls.unshift(url);
   }
+  // "linkPrima": per alcuni canali si prova prima un link scelto da noi (Rai 3 → versione Campania);
+  // i link della lista restano di riserva, se quello scelto non risponde
+  (MY.linkPrima||[]).forEach(o=>{
+    const c=map.get(String(o.canale||"").toLowerCase());
+    if(c && o.urls && o.urls.length){ c.urls=[...o.urls, ...c.urls.filter(u=>!o.urls.includes(u))]; c.fixedFirst=true; }
+  });
   const all = [...map.values()];
   const fromList = (MY.dallaLista||[]).map(n=>String(n).toLowerCase());
   const mineList = [];
@@ -327,7 +333,7 @@ function parse(text){
   });
   const oth = all.filter(c=>!c.national).sort((a,b)=>a.name.localeCompare(b.name) || a.order-b.order);
   const list = [...nat, ...extra, ...mineList, ...oth];
-  list.forEach(c=>{ const ok=lastOk[c.key]; if(ok && c.urls.includes(ok)) c.urls=[ok,...c.urls.filter(u=>u!==ok)]; });
+  list.forEach(c=>{ if(c.fixedFirst) return; const ok=lastOk[c.key]; if(ok && c.urls.includes(ok)) c.urls=[ok,...c.urls.filter(u=>u!==ok)]; });
   return list;
 }
 
@@ -444,7 +450,8 @@ function checkDue(){ return Date.now()-(store("lastCheck")||0) > CHECK_EVERY; }
 function firstLoad(){
   if(started0) return; started0=true;
   loadEpg(); setInterval(loadEpg, 30*60*1000); setInterval(()=>{ showEpg(); refreshProgs(); }, 60*1000);
-  const last=store("lastCh");
+  let last=store("lastCh");
+  if(last==="accanto:rai 3 campania") last="rai 3";   // il vecchio "Rai 3 Campania" ora è Rai 3
   const i=channels.findIndex(c=>c.key===last);
   if(i>=0) play(i);
   // il controllo dei canali non intralcia l'avvio: parte dopo il canale, e solo se l'ultimo è di più di 3 ore fa

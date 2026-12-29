@@ -1,5 +1,5 @@
 {
-  "_nota": "Canali aggiunti da Ste. extra = in 'I miei canali' con il loro link; dallaLista = nomi esatti presi dalla lista Free-TV (vanno in 'I miei canali'); accanto = canali messi subito dopo un canale nazionale (dopo = nome del canale), con la sua stessa guida TV.",
+  "_nota": "Canali aggiunti da Ste. extra = in 'I miei canali' con il loro link; dallaLista = nomi esatti presi dalla lista Free-TV (vanno in 'I miei canali'); linkPrima = per un canale della lista si prova prima questo link (gli altri restano di riserva); accanto = canali messi subito dopo un canale nazionale (dopo = nome del canale), con la sua stessa guida TV.",
   "extra": [
     {
       "name": "Radio Marte TV",
@@ -20,10 +20,11 @@
     "RTN Napoli",
     "Radio Napoli Emme"
   ],
-  "accanto": [
+  "accanto": [],
+  "linkPrima": [
     {
-      "name": "Rai 3 Campania",
-      "dopo": "Rai 3",
+      "canale": "Rai 3",
+      "nota": "versione Campania (TGR Campania), come sul televisore di casa",
       "urls": [
         "https://tgrcampania-live.akamaized.net/hls/live/2025562/tgrcampania/tgrcampania/playlist.m3u8"
       ]
