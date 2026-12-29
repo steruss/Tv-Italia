@@ -332,7 +332,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "3.01";
+const VERSION = "3.02";
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
@@ -717,7 +717,10 @@ $("screen").addEventListener("click",()=>{
 });
 
 /* ---------- Volume uniforme: misura l'audio e lo corregge piano piano (smorza i picchi delle pubblicità) ---------- */
-let lvOn = store("leveler")!==false;   // acceso, se non lo spegni
+// Sui dispositivi Amazon (Echo, Fire TV) parte spento: lì, far passare l'audio dal regolatore sembra sfasare audio e video.
+// Altrove parte acceso. Ogni dispositivo ricorda la sua scelta.
+const LV_KEY = SILK ? "levelerAmazon" : "leveler";
+let lvOn = SILK ? store(LV_KEY)===true : store(LV_KEY)!==false;
 let ac=null, srcNode=null, compNode=null, gainNode=null, anNode=null, loud=null, gainDb=0, lvFastUntil=0;
 const LV_TARGET=-26, lvBuf=new Float32Array(2048);
 function lvLabel(){ const b=$("lvBtn"); b.innerHTML=ICON.sound+"Volume uniforme: "+(lvOn?"sì":"no"); b.classList.toggle("on",lvOn); }
@@ -759,9 +762,11 @@ function levelTick(){
 }
 ["pointerdown","keydown","click"].forEach(ev=>addEventListener(ev,armAudio,{capture:true}));
 $("lvBtn").onclick=()=>{
-  lvOn=!lvOn; store("leveler",lvOn);
+  lvOn=!lvOn; store(LV_KEY,lvOn);
+  // una volta collegato, l'audio non si può staccare dal regolatore: per spegnerlo del tutto si ricarica la pagina
+  if(!lvOn && srcNode){ lvLabel(); notice("Spengo il volume uniforme: ricarico la pagina…"); setTimeout(reloadFresh,1200); return; }
   if(lvOn) armAudio();
-  connectAudio(); if(!lvOn && gainNode) gainNode.gain.value=1;
+  connectAudio();
   lvLabel(); notice(lvOn?"Volume uniforme attivo":"Volume uniforme spento");
 };
 lvLabel();
@@ -1024,12 +1029,12 @@ loadWx(); setInterval(loadWx, 30*60*1000);
 /* ---------- Prima di uscire: meteo di oggi, Cumana in tempo reale, webcam della tangenziale ---------- */
 const EAV_URL="https://orariotreni.eavsrl.it/teleindicatori/?stazione=823&tipo=P";
 const CAM_API="https://servizi.autostrade.it/bws-info/tlcXML?op=jtlcTmb&appName=BAU&codArea=TGN", CAM_BASE="https://video.autostrade.it/";
-// le tue telecamere, nell'ordine del tragitto (si cercano per nome perché i codici dei video cambiano)
-// se una telecamera sparisce dall'elenco di Autostrade si usa quella "di riserva" più vicina
-const WEBCAMS=[ {nome:"Corso Malta", cerca:["corso malta est"]},
-                {nome:"Galleria Capodimonte", cerca:["16+800","capodimonte ovest"]},
-                {nome:"Camaldolilli", cerca:["camaldolilli ovest"], riserva:{nome:"Camaldoli", cerca:["tc 15 camaldoli"]}},
-                {nome:"Fuorigrotta", cerca:["fuorigrotta (stazione)"]} ];
+// le telecamere del tragitto verso il lavoro (direzione Corso Malta), in ordine da Fuorigrotta a Corso Malta.
+// Si cercano per nome perché i codici dei video cambiano; se una sparisce dall'elenco di Autostrade si usa quella "di riserva"
+const WEBCAMS=[ {nome:"Fuorigrotta", cerca:["fuorigrotta (stazione)"], riserva:{nome:"Fuorigrotta", cerca:["fuorigrotta (staz)"]}},
+                {nome:"Galleria Capodimonte", cerca:["16+800","capodimonte est"], riserva:{nome:"Galleria Capodimonte", cerca:["capodimonte est"]}},
+                {nome:"Volto Santo", cerca:["volto santo est"], riserva:{nome:"Volto Santo", cerca:["tc 19 volto santo"]}},
+                {nome:"Corso Malta", cerca:["corso malta est"]} ];
 let camTimer=null, camList=[];
 function openOut(){
   openSheet("Prima di uscire", box=>{
@@ -1038,7 +1043,7 @@ function openOut(){
       <div class="out-sec"><div class="out-h">Cumana · partenze da La Trencia</div>
         <div class="eav-wrap" id="eavWrap"><iframe id="eavFrame" title="Partenze da La Trencia in tempo reale" src="${EAV_URL}"></iframe></div>
         <div class="note">Tabellone EAV in tempo reale, con i treni nelle due direzioni: i tuoi sono quelli per MONTESANTO. RIT. sono i minuti di ritardo.</div></div>
-      <div class="out-sec"><div class="out-h">Tangenziale · webcam</div><div class="cams" id="cams"></div>
+      <div class="out-sec"><div class="out-h">Tangenziale verso Corso Malta</div><div class="cams" id="cams"></div>
         <div class="note">Tocca una webcam per vedere il video. Le foto si aggiornano da sole ogni 2 minuti.</div></div>`;
     showWxToday(); fitEav(); loadCams();
     camTimer=setInterval(loadCams, 2*60*1000);
@@ -1131,11 +1136,13 @@ setInterval(()=>{
 
 /* ---------- Secondo canale in un riquadro piccolo (muto, qualità bassa per non appesantire) ---------- */
 const miniVideo=$("miniVideo");
-miniVideo.addEventListener("playing",()=>{ $("miniLoad").hidden=true; });
+function silenceMini(){ if(!miniVideo.muted) miniVideo.muted=true; if(miniVideo.volume!==0) miniVideo.volume=0; }
+miniVideo.addEventListener("volumechange", silenceMini);
+miniVideo.addEventListener("playing",()=>{ $("miniLoad").hidden=true; silenceMini(); });
 let miniIdx=-1, miniHls=null, miniFails=0;
 function startMini(i){
   stopMini(); if(i<0 || i===current || FIRE_TV) return;
-  miniIdx=i; miniFails=0; miniStart=Date.now(); miniBase=frameRate(3);
+  miniIdx=i; miniFails=0; miniStart=Date.now(); fsamp.length=0; armFrames();
   $("miniName").textContent=channels[i].name; $("mini").hidden=false;
   $("miniBtn").classList.add("on");
   loadMini(0);
@@ -1143,7 +1150,7 @@ function startMini(i){
 function loadMini(u){
   const ch=channels[miniIdx]; if(!ch) return;
   if(miniHls){ miniHls.destroy(); miniHls=null; }
-  miniVideo.muted=true; $("miniLoad").hidden=false;
+  silenceMini(); $("miniLoad").hidden=false;
   const url=ch.urls[u % ch.urls.length];
   if(window.Hls && Hls.isSupported()){
     const h=new Hls({capLevelToPlayerSize:true, startLevel:0, maxBufferLength:10, maxMaxBufferLength:20, manifestLoadingMaxRetry:2, levelLoadingMaxRetry:2});
@@ -1161,6 +1168,7 @@ function stopMini(){
   if(miniHls){ miniHls.destroy(); miniHls=null; }
   miniVideo.removeAttribute("src"); miniVideo.load();
   miniIdx=-1; $("mini").hidden=true; $("miniBtn").classList.remove("on");
+  rvTok++; fsamp.length=0;                 // il conteggio dei fotogrammi serve solo col riquadro piccolo
 }
 function swapMini(){ if(miniIdx<0 || current<0) return; const a=current, b=miniIdx; stopMini(); play(b); startMini(a); }
 $("mini").addEventListener("click",e=>{ e.stopPropagation(); if(e.target.closest(".mini-x")){ stopMini(); retuneIfStuck(); return; } swapMini(); });
@@ -1168,14 +1176,14 @@ $("miniBtn").onclick=()=>{ if(miniIdx>=0){ stopMini(); retuneIfStuck(); return; 
 
 /* Controllo di sicurezza: se col riquadro piccolo l'immagine del canale grande si blocca (l'audio va avanti, i fotogrammi no),
    il riquadro piccolo si chiude da solo e, se l'immagine resta ferma, il canale grande si risintonizza */
-let rvTok=0, rvCount=0, miniBase=null, miniStart=0;
+let rvTok=0, rvCount=0, miniStart=0;
 function armFrames(){
   if(!video.requestVideoFrameCallback) return;
   const tok=++rvTok;
   const cb=()=>{ if(tok!==rvTok) return; rvCount++; video.requestVideoFrameCallback(cb); };
   video.requestVideoFrameCallback(cb);
 }
-video.addEventListener("playing", armFrames);
+video.addEventListener("playing",()=>{ if(miniIdx>=0) armFrames(); });
 function shownFrames(){ try{ const q=video.getVideoPlaybackQuality(); return q.totalVideoFrames-q.droppedVideoFrames; }catch(e){ return 0; } }
 const fsamp=[];      // un campione al secondo: tempo del video, fotogrammi mostrati
 function frameRate(n){
@@ -1184,24 +1192,31 @@ function frameRate(n){
   return dt>0 ? {ct:(b.ct-a.ct)/dt, rv:(b.rv-a.rv)/dt, sh:(b.sh-a.sh)/dt} : null;
 }
 setInterval(()=>{
-  if(!live || video.paused || document.hidden){ fsamp.length=0; return; }
+  if(miniIdx<0 || !live || video.paused || document.hidden){ fsamp.length=0; return; }
   fsamp.push({t:Date.now(), ct:video.currentTime, rv:rvCount, sh:shownFrames()});
   if(fsamp.length>8) fsamp.shift();
-  if(miniIdx>=0) miniCheck();
+  miniCheck();
 }, 1000);
 function miniCheck(){
   const age=Date.now()-miniStart;
   if(age>25000 && !miniVideo.videoWidth){ const n=channels[miniIdx]?channels[miniIdx].name:"Il canale"; stopMini(); notice(n+": il riquadro piccolo non riesce a partire"); return; }
   if(age<4000) return;
   const r=frameRate(4); if(!r || r.ct<0.6) return;         // se l'audio è fermo è colpa della rete, non del riquadro
-  const b=miniBase || {rv:rvCount>0?25:0, sh:shownFrames()>0?25:0};
+  const b={rv:rvCount>0?25:0, sh:shownFrames()>0?25:0};     // un canale normale ha 25 fotogrammi al secondo
   const stuck=(b.rv>=8 && r.rv<Math.max(2,b.rv*0.3)) || (b.sh>=8 && r.sh<Math.max(2,b.sh*0.3));
   if(stuck){ stopMini(); notice("Questo apparecchio non regge due video insieme: ho chiuso il riquadro piccolo"); retuneIfStuck(); }
 }
 function retuneIfStuck(){
-  if(!(rvCount>0 || shownFrames()>0)) return;            // su questo apparecchio non si possono contare i fotogrammi
+  const hasRv=!!video.requestVideoFrameCallback, hasQ=shownFrames()>0;
+  if(!hasRv && !hasQ) return;                             // su questo apparecchio non si possono contare i fotogrammi
+  armFrames();                                            // conta i fotogrammi per 3 secondi
   const rv0=rvCount, sh0=shownFrames();
-  setTimeout(()=>{ if(current<0 || sleeping || !live) return; if(rvCount-rv0<10 && shownFrames()-sh0<10) play(current); }, 3000);
+  setTimeout(()=>{
+    if(miniIdx<0) rvTok++;                                // controllo finito
+    if(current<0 || sleeping || !live) return;
+    const fermo=(!hasRv || rvCount-rv0<10) && (!hasQ || shownFrames()-sh0<10);
+    if(fermo) play(current);
+  }, 3000);
 }
 
 /* ---------- Salvaschermo: orologio grande con data e meteo quando la TV è spenta ---------- */
