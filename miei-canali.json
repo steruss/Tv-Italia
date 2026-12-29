@@ -1,0 +1,21 @@
+{
+  "_nota": "Canali della sezione 'I miei canali'. dallaLista = nomi esatti presi dalla lista Free-TV; extra = canali aggiunti a mano con il loro link. L'ordine qui e' l'ordine nella pagina e nello zapping (dopo i nazionali).",
+  "extra": [
+    {
+      "name": "Radio Marte TV",
+      "logo": "https://admuzzum.xdevel.com/cloud/x/cid/35/im/png/XZXY/W/Q/595398ab463bdb26346ac1d44c970d63.png",
+      "urls": ["https://router.xdevel.com/video0s975753-750/stream/playlist.m3u8"]
+    }
+  ],
+  "dallaLista": [
+    "Canale 21",
+    "Canale 21 Extra",
+    "Canale 8 Campania",
+    "Prima Tv Napoli",
+    "Radio Kiss Kiss Napoli TV",
+    "Tv Luna Napoli",
+    "Tele A",
+    "RTN Napoli",
+    "Radio Napoli Emme"
+  ]
+}

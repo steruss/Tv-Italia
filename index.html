@@ -21,7 +21,7 @@
 html,body{height:100%}
 body{display:flex;flex-direction:column;margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;-webkit-tap-highlight-color:transparent}
 
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;
   padding:12px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
 h1{margin:0;font-family:var(--display);font-weight:700;font-size:1.8rem;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
 h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shadow:0 0 10px var(--live)}
@@ -59,11 +59,11 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
 .overlay.dim{background:rgba(0,0,0,.55)}
 .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .now{font-family:var(--display);font-size:1.4rem;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:8px}
-.badge{background:var(--live);color:#fff;font:700 .72rem var(--body);letter-spacing:.1em;padding:3px 7px;border-radius:5px}
+.badge{background:var(--live);color:#fff;font:700 .72rem var(--body);letter-spacing:.1em;padding:3px 7px;border-radius:5px;flex:none}
 .btn{font:600 .98rem var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
 .btn:active{background:var(--panel-hi)}
-.btn:focus-visible,.ch:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.btn.on{background:var(--accent);border-color:var(--accent)}
+.btn:focus-visible,.ch:focus-visible,.tvmode:focus-visible,.tn-row:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn:disabled{opacity:.6;cursor:wait}
 .upd{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;
   background:var(--accent);color:#fff;border:0;border-radius:999px;padding:14px 24px;font:700 1.05rem var(--body);cursor:pointer;box-shadow:0 6px 24px #0008}
@@ -73,11 +73,13 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
 /* Elenco canali */
 .side{min-width:0;display:flex;flex-direction:column;gap:8px}
 .side-tools{display:flex;gap:8px;flex-wrap:wrap}
+.side-tools.bottom{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .section-label{font-family:var(--display);font-size:1rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
 .list{display:flex;flex-direction:column;gap:6px}
 .ch{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 6px 8px 10px;cursor:pointer;min-height:58px}
 .ch:active{background:var(--panel-hi)}
 .ch.playing{border-color:var(--accent);background:var(--panel-hi)}
+.ch.hid{opacity:.45}
 .ch .num{width:30px;text-align:right;font-family:var(--display);font-size:1.15rem;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
 .ch .logo{width:64px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff1;border-radius:6px}
 .ch .logo img{max-width:58px;max-height:34px;object-fit:contain}
@@ -85,12 +87,17 @@ h1 .dot{width:11px;height:11px;border-radius:50%;background:var(--live);box-shad
 .ch .name{flex:1;min-width:0;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
 .ch .fav{width:44px;height:44px;flex:none;border:0;background:none;color:#3a4250;font-size:1.4rem;cursor:pointer;border-radius:8px}
 .ch .fav.on{color:var(--star)}
+.ch .pill{flex:none;font:700 .85rem var(--body);padding:6px 10px;border-radius:999px;background:var(--accent);color:#fff;margin-right:4px}
+.ch .pill.off{background:var(--line);color:var(--muted)}
+.editbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--accent);color:#fff;border-radius:10px;padding:10px 12px;font-weight:600;line-height:1.25}
+.editbar button{flex:none;border:0;border-radius:8px;background:#fff;color:#0d1014;font:700 1rem var(--body);padding:8px 14px;cursor:pointer}
 footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .hdr-left{display:flex;align-items:baseline;gap:18px;min-width:0}
 .clock{font-family:var(--display);font-size:1.5rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .clock b{color:var(--fg);font-weight:700}
-@media (max-width:600px){ .clock .d{display:none} }
-.hdr-right{display:flex;align-items:center;gap:10px}
+@media (max-width:600px){ .clock .d{display:none} .now{flex:1 1 100%} }
+.hdr-right{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:10px}
 .tvmode{font:700 1rem var(--body);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
 .tvmode.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .epg{display:flex;flex-direction:column;gap:2px;font-size:.98rem;min-height:1.3em}
@@ -111,6 +118,8 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .ch .name .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch .name .prog{font-weight:400;font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .note{color:var(--muted);font-size:.9rem}
+
+/* Schermo intero */
 .fsnav{position:absolute;top:50%;transform:translateY(-50%);width:84px;height:120px;border:0;border-radius:16px;
   background:rgba(0,0,0,.45);color:#fff;font-size:3.4rem;line-height:1;cursor:pointer;display:none;z-index:3;transition:opacity .3s}
 .fsnav.prev{left:max(20px,env(safe-area-inset-left,0px))}
@@ -122,6 +131,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 .toast{position:absolute;left:50%;top:max(24px,env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:80%;
   background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:10px 22px;text-align:center;z-index:4;pointer-events:none;transition:opacity .3s}
 .toast .tn{font-family:var(--display);font-size:2rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+.toast.msg .tn{font-size:1.45rem}
 .toast .tn .n{color:var(--accent)}
 .toast .tp{font-size:1.05rem;color:#d4d9e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast.off{opacity:0}
@@ -137,25 +147,45 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
   background:rgba(13,16,20,.94);border-left:1px solid var(--line);padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) 12px}
 .cph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 10px}
 .cph b{font-family:var(--display);font-size:1.6rem}
-.cph button{border:0;background:var(--panel);color:var(--fg);border-radius:10px;font:700 1.1rem var(--body);padding:8px 14px;cursor:pointer}
+.cph button,.sheet-head button{border:0;background:var(--panel);color:var(--fg);border-radius:10px;font:700 1.1rem var(--body);padding:8px 14px;cursor:pointer}
 .cpl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
 .cpi{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:10px;border:2px solid transparent;cursor:pointer;color:var(--fg)}
 .cpi .num{width:34px;text-align:right;font-family:var(--display);font-size:1.3rem;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
-.cpi .logo{width:64px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff1;border-radius:6px}
-.cpi .logo img{max-width:58px;max-height:34px;object-fit:contain}
-.cpi .logo span{font-family:var(--display);font-weight:700}
+.cpi .logo,.tn-row .logo{width:64px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;background:#fff1;border-radius:6px}
+.cpi .logo img,.tn-row .logo img{max-width:58px;max-height:34px;object-fit:contain}
+.cpi .logo span,.tn-row .logo span{font-family:var(--display);font-weight:700}
 .cpi .nm{flex:1;min-width:0}
 .cpi .nm .t{font-weight:700;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpi .nm .pr{font-size:.9rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cpi.on{color:var(--accent)}
 .cpi.sel{border-color:var(--accent);background:var(--panel-hi)}
 .cphint{color:var(--muted);font-size:.95rem;text-align:center;padding-top:10px}
+
+/* Stasera in TV */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(5,7,10,.72);display:flex;justify-content:flex-end}
+.sheet-box{width:min(600px,100%);height:100%;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) 16px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px}
+.sheet-head b{font-family:var(--display);font-size:1.7rem;line-height:1.1;text-wrap:balance}
+.sheet-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.tn-row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.tn-row:active{background:var(--panel-hi)}
+.tn-row.live{border-color:var(--live)}
+.tn-time{font-family:var(--display);font-size:1.55rem;font-weight:700;width:60px;flex:none;font-variant-numeric:tabular-nums}
+.tn-txt{flex:1;min-width:0}
+.tn-title{font-weight:700;font-size:1.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn-ch{color:var(--muted);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){ .fsnav,.fsbtn,.toast{transition:none} }
 </style>
 </head>
 <body>
 <header>
   <div class="hdr-left"><h1><span class="dot"></span>TV Italia</h1><span class="clock" id="clock"></span></div>
-  <div class="hdr-right"><button class="tvmode" id="tvMode" type="button">📺 Modalità TV</button><span class="ver" id="ver"></span></div>
+  <div class="hdr-right">
+    <button class="tvmode" id="tonightBtn" type="button">🌙 Stasera</button>
+    <button class="tvmode" id="tvMode" type="button">📺 Modalità TV</button>
+    <span class="ver" id="ver"></span>
+  </div>
 </header>
 
 <button class="upd" id="upd" type="button" hidden></button>
@@ -182,18 +212,20 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
       <div class="now"><span class="badge" id="liveBadge" hidden>LIVE</span><span id="nowName">Nessun canale</span></div>
       <button class="btn" id="pPrev" type="button" aria-label="Canale precedente">◀</button>
       <button class="btn" id="pNext" type="button" aria-label="Canale successivo">▶</button>
+      <button class="btn" id="sleepBtn" type="button" aria-label="Timer di spegnimento">⏾ Timer</button>
       <button class="btn" id="pFull" type="button">⛶ Intero</button>
     </div>
     <div class="epg" id="epg"></div>
     <div id="status">Carico i canali…</div>
   </section>
 
-  <aside class="side">
+  <aside class="side" id="side">
+    <div class="editbar" id="editBar" hidden><span>Tocca un canale per nasconderlo o rimetterlo</span><button id="editDone" type="button">✓ Fine</button></div>
     <div class="side-tools">
       <button class="btn" id="onlyFav" type="button">★ Solo preferiti</button>
-      <button class="btn" id="reload" type="button">Aggiorna lista</button>
+      <button class="btn" id="mineBtn" type="button" hidden>📍 I miei canali</button>
     </div>
-    <div id="mineWrap">
+    <div id="mineWrap" hidden>
       <div class="section-label">I miei canali</div>
       <div class="list" id="mineList"></div>
     </div>
@@ -212,33 +244,43 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
       <button class="btn" id="showBad" type="button" hidden>Mostra canali non disponibili</button>
       <div class="list" id="badList" hidden></div>
     </div>
+    <div class="note" id="hidNote" hidden></div>
+    <div class="side-tools bottom">
+      <button class="btn" id="reload" type="button">↻ Aggiorna lista</button>
+      <button class="btn" id="editBtn" type="button">✎ Modifica lista</button>
+    </div>
     <footer>Lista canali: Free-TV/IPTV su GitHub</footer>
   </aside>
 </div>
 
+<div class="sheet" id="tonight" hidden>
+  <div class="sheet-box">
+    <div class="sheet-head"><b id="tonightTitle">Stasera in TV</b><button id="tonightClose" type="button" aria-label="Chiudi">✕</button></div>
+    <div class="sheet-list" id="tonightList"></div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "2.11";
-// Canali aggiunti a mano, che non sono nella lista di GitHub
-const MY_CHANNELS = [
-  { name: "Radio Marte TV",
-    logo: "https://admuzzum.xdevel.com/cloud/x/cid/35/im/png/XZXY/W/Q/595398ab463bdb26346ac1d44c970d63.png",
-    urls: ["https://router.xdevel.com/video0s975753-750/stream/playlist.m3u8"] },
-];
+const VERSION = "2.2";
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
 
 let channels = [];
 let current = -1, urlIdx = 0, hls = null, attempt = 0, onlyFav = false;
+let MY = { extra: [], dallaLista: [] };   // "I miei canali": arrivano da miei-canali.json
+let mineOpen = false, editing = false;
 
 function store(k, v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
 let favs = new Set(store("favs") || []);
 let lastOk = store("lastOk") || {};
-// canali che non rispondono: {chiave: orario del controllo}. Si ricontrollano dopo 3 ore.
+let hiddenCh = new Set(store("hiddenCh") || []);   // canali nascosti con "Modifica lista"
+// canali che non rispondono: {chiave: orario}. Restano fuori 6 ore, i controlli si fanno al massimo ogni 3 ore.
 let bad = store("bad") || {};
-const BAD_TTL = 3*3600*1000;
+const BAD_TTL = 6*3600*1000, CHECK_EVERY = 3*3600*1000;
 function isBad(c){ return bad[c.key] && Date.now()-bad[c.key] < BAD_TTL; }
+function isHidden(c){ return hiddenCh.has(c.key); }
 let epg = {};
 
 function status(t, err){ const s=$("status"); s.textContent=t; s.classList.toggle("err", !!err); }
@@ -248,7 +290,8 @@ function overlay(big, small){
   o.hidden=false; $("ovBig").textContent=big; $("ovSmall").textContent=small||"";
 }
 
-// Legge il file .m3u8 e raggruppa i link dello stesso canale
+// Legge il file .m3u8 e raggruppa i link dello stesso canale.
+// Ordine: nazionali per numero, poi "I miei canali", poi tutti gli altri in ordine alfabetico.
 function parse(text){
   const lines = text.split(/\r?\n/);
   const map = new Map();
@@ -267,85 +310,139 @@ function parse(text){
     const ch = map.get(key);
     if(/relinker/i.test(url)) ch.urls.push(url); else ch.urls.unshift(url);
   }
-  const mine = MY_CHANNELS.map((c,i)=>({key:"mio:"+c.name.toLowerCase(), name:c.name, num:999, logo:c.logo||"", national:true, mine:true, order:-100+i, urls:[...c.urls]}));
-  const list = [...mine, ...[...map.values()].sort((a,b)=> (b.national-a.national) || (a.national ? a.num-b.num : a.name.localeCompare(b.name)) || a.order-b.order)];
+  const all = [...map.values()];
+  const fromList = (MY.dallaLista||[]).map(n=>String(n).toLowerCase());
+  const mineList = [];
+  all.forEach(c=>{ const k=fromList.indexOf(c.key); if(k>=0){ c.mine=true; c.national=true; c.num=999; c.mineOrder=k; mineList.push(c); } });
+  mineList.sort((a,b)=>a.mineOrder-b.mineOrder);
+  const extra = (MY.extra||[]).filter(c=>c && c.name && c.urls && c.urls.length)
+    .map((c,i)=>({key:"mio:"+c.name.toLowerCase(), name:c.name, num:999, logo:c.logo||"", national:true, mine:true, order:i, urls:[...c.urls]}));
+  const nat = all.filter(c=>c.national && !c.mine).sort((a,b)=>a.num-b.num || a.order-b.order);
+  const oth = all.filter(c=>!c.national).sort((a,b)=>a.name.localeCompare(b.name) || a.order-b.order);
+  const list = [...nat, ...extra, ...mineList, ...oth];
   list.forEach(c=>{ const ok=lastOk[c.key]; if(ok && c.urls.includes(ok)) c.urls=[ok,...c.urls.filter(u=>u!==ok)]; });
   return list;
 }
 
-function esc(s){ return s.replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function logoHtml(c){ return c.logo?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(c.logo)}">`:`<span>${esc(c.name.slice(0,3))}</span>`; }
+function logoFallback(el, c){ const img=el.querySelector(".logo img"); if(img) img.onerror=()=>{ img.parentNode.innerHTML=`<span>${esc(c.name.slice(0,3))}</span>`; }; }
 
 function row(ch, idx){
+  const hid = isHidden(ch);
   const b = document.createElement("div");
-  b.className = "ch" + (idx===current?" playing":""); b.dataset.idx=idx; b.tabIndex = 0; b.setAttribute("role","button");
+  b.className = "ch" + (idx===current?" playing":"") + (hid?" hid":"");
+  b.dataset.idx=idx; b.tabIndex = 0; b.setAttribute("role","button");
+  const right = editing
+    ? `<span class="pill${hid?" off":""}">${hid?"Nascosto":"Visibile"}</span>`
+    : `<button class="fav ${favs.has(ch.key)?"on":""}" type="button" aria-label="Preferito">★</button>`;
   b.innerHTML = `<span class="num">${ch.num<999?ch.num:""}</span>
-    <div class="logo">${ch.logo?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(ch.logo)}">`:`<span>${esc(ch.name.slice(0,3))}</span>`}</div>
-    <div class="name"><div class="t">${esc(ch.name)}</div><div class="prog">${esc(nowProg(ch)?nowProg(ch)[2]:"")}</div></div>
-    <button class="fav ${favs.has(ch.key)?"on":""}" type="button" aria-label="Preferito">★</button>`;
-  const img = b.querySelector("img");
-  if(img) img.onerror = () => { img.parentNode.innerHTML = `<span>${esc(ch.name.slice(0,3))}</span>`; };
-  b.addEventListener("click", e=>{ if(e.target.closest(".fav")) return; play(idx); });
-  b.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); play(idx); } });
-  b.querySelector(".fav").addEventListener("click", e=>{
+    <div class="logo">${logoHtml(ch)}</div>
+    <div class="name"><div class="t">${esc(ch.name)}</div><div class="prog">${esc(nowProg(ch)?nowProg(ch)[2]:"")}</div></div>${right}`;
+  logoFallback(b, ch);
+  const act = ()=>{ editing ? toggleHidden(ch) : play(idx); };
+  b.addEventListener("click", e=>{ if(e.target.closest(".fav")) return; act(); });
+  b.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); act(); } });
+  const fav = b.querySelector(".fav");
+  if(fav) fav.addEventListener("click", e=>{
     e.stopPropagation();
     favs.has(ch.key)?favs.delete(ch.key):favs.add(ch.key);
     store("favs",[...favs]); render();
   });
   return b;
 }
+function toggleHidden(ch){ hiddenCh.has(ch.key)?hiddenCh.delete(ch.key):hiddenCh.add(ch.key); store("hiddenCh",[...hiddenCh]); render(); }
 
 function render(){
-  const l=$("list"), ol=$("otherList"), fl=$("favList"), bl=$("badList");
-  l.innerHTML=""; ol.innerHTML=""; fl.innerHTML=""; bl.innerHTML=""; $("mineList").innerHTML="";
+  const l=$("list"), ol=$("otherList"), fl=$("favList"), bl=$("badList"), ml=$("mineList");
+  [l,ol,fl,bl,ml].forEach(x=>x.innerHTML="");
   const showOther=!ol.hidden, showBad=!bl.hidden;
-  let nBad=0;
+  let nBad=0, nHid=0, nMine=0;
   channels.forEach((c,i)=>{
+    if(c.mine) nMine++;
     if(c.national && isBad(c) && i!==current){ nBad++; if(showBad) bl.appendChild(row(c,i)); return; }
-    if(favs.has(c.key)) fl.appendChild(row(c,i));
-    if(c.mine) $("mineList").appendChild(row(c,i));
+    const hid = isHidden(c) && i!==current;
+    if(hid){ nHid++; if(!editing) return; }
+    if(favs.has(c.key) && !hid) fl.appendChild(row(c,i));
+    if(c.mine){ if(mineOpen || editing) ml.appendChild(row(c,i)); }
     else if(c.national) l.appendChild(row(c,i));
     else if(showOther) ol.appendChild(row(c,i));
   });
+  const favMode = onlyFav && favs.size>0 && !editing;
   $("showBad").hidden = nBad===0;
   $("showBad").textContent = showBad ? "Nascondi canali non disponibili" : "Mostra canali non disponibili ("+nBad+")";
   if(checking) $("badNote").textContent="Controllo quali canali funzionano…";
-  else $("badNote").textContent = nBad ? nBad+" canali non rispondono e sono nascosti. Si ricontrollano da soli." : "Tutti i canali nazionali rispondono.";
+  else $("badNote").textContent = nBad ? nBad+" canali non rispondono e sono nascosti. Si ricontrollano da soli." : "Tutti i canali rispondono.";
   $("showOther").textContent = showOther ? "Nascondi canali locali e altri" : "Mostra canali locali e altri ("+channels.filter(c=>!c.national).length+")";
-  $("favWrap").hidden = favs.size===0;
-  $("allWrap").hidden = onlyFav && favs.size>0;
-  $("mineWrap").hidden = (onlyFav && favs.size>0) || !channels.some(c=>c.mine);
+  $("favWrap").hidden = favs.size===0 || editing;
+  $("allWrap").hidden = favMode;
+  $("mineBtn").hidden = nMine===0;
+  $("mineBtn").textContent = (mineOpen?"▾ ":"📍 ")+"I miei canali ("+nMine+")";
+  $("mineBtn").classList.toggle("on", mineOpen);
+  $("mineWrap").hidden = nMine===0 || !(mineOpen || editing) || favMode;
   $("onlyFav").classList.toggle("on", onlyFav);
+  $("hidNote").hidden = editing || nHid===0;
+  $("hidNote").textContent = nHid===1 ? "1 canale nascosto. Per rimetterlo tocca Modifica lista." : nHid+" canali nascosti. Per rimetterli tocca Modifica lista.";
+  $("editBar").hidden = !editing;
+  $("editBtn").textContent = editing ? "✓ Fine modifica" : "✎ Modifica lista";
+  $("editBtn").classList.toggle("on", editing);
+}
+
+// Su schermo largo la lista scorre da sola sul canale in onda (comodo quando fai zapping con le frecce)
+function followPlaying(){
+  if(innerWidth<900) return;
+  const side=$("side");
+  const el=[...side.querySelectorAll(".ch.playing")].find(e=>e.getClientRects().length);
+  if(!el) return;
+  const sr=side.getBoundingClientRect(), er=el.getBoundingClientRect();
+  if(er.top>=sr.top+4 && er.bottom<=sr.bottom-4) return;
+  side.scrollTop += (er.top+er.height/2) - (sr.top+sr.height/2);
+}
+
+async function loadMine(){
+  try{
+    const r=await fetch("miei-canali.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const j=await r.json(); store("mieiCache", j); return j;
+  }catch(e){ return store("mieiCache") || { extra: [], dallaLista: [] }; }
 }
 
 async function load(){
   status("Carico i canali…");
+  const minePromise = loadMine();
+  let txt=null, err=null;
   try{
     const r = await fetch(LIST_URL+"?t="+Date.now(), {cache:"no-store"});
     if(!r.ok) throw new Error("errore "+r.status);
-    const txt = await r.text();
+    txt = await r.text();
     store("listCache", txt);
+  }catch(e){ err=e; txt=store("listCache"); }
+  MY = await minePromise;
+  if(txt){
     const curKey = channels[current] ? channels[current].key : null;
     channels = parse(txt);
     if(curKey!==null) current = channels.findIndex(c=>c.key===curKey);
-    status(channels.filter(c=>c.national).length+" canali pronti.");
+    if(err) status("Lista non aggiornata, uso l'ultima salvata.", true);
+    else status(channels.filter(c=>c.national).length+" canali pronti.");
     firstLoad();
-  }catch(e){
-    const cached = store("listCache");
-    if(cached){ channels=parse(cached); status("Lista non aggiornata, uso l'ultima salvata.", true); }
-    else status("Non riesco a scaricare la lista dei canali ("+e.message+"). Tocca Aggiorna lista.", true);
+  }else{
+    status("Non riesco a scaricare la lista dei canali ("+err.message+"). Tocca Aggiorna lista.", true);
   }
   render();
 }
 
 /* ---------- Avvio: ultimo canale, guida TV, controllo canali ---------- */
 let started0=false;
+function checkDue(){ return Date.now()-(store("lastCheck")||0) > CHECK_EVERY; }
 function firstLoad(){
   if(started0) return; started0=true;
   loadEpg(); setInterval(loadEpg, 30*60*1000); setInterval(()=>{ showEpg(); refreshProgs(); }, 60*1000);
-  checkAll();
   const last=store("lastCh");
   const i=channels.findIndex(c=>c.key===last);
   if(i>=0) play(i);
+  // il controllo dei canali non intralcia l'avvio: parte dopo il canale, e solo se l'ultimo è di più di 3 ore fa
+  setTimeout(()=>{ if(checkDue()) checkAll(); }, i>=0 ? 10000 : 1500);
+  setInterval(()=>{ if(checkDue()) checkAll(); }, 30*60*1000);
 }
 
 async function loadEpg(){
@@ -377,7 +474,7 @@ function refreshProgs(){
   });
 }
 
-// Controlla in sottofondo quali canali nazionali rispondono (4 alla volta)
+// Controlla in sottofondo quali canali (nazionali e "I miei canali") rispondono, 2 alla volta
 let checking=false;
 async function probe(url){
   const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),8000);
@@ -385,32 +482,39 @@ async function probe(url){
   catch(e){ return false; } finally{ clearTimeout(t); }
 }
 async function checkAll(){
+  if(checking) return;
   checking=true; render();
-  const todo=channels.filter(c=>c.national && !(bad[c.key] && Date.now()-bad[c.key]<BAD_TTL));
+  const todo=channels.filter(c=>c.national);
   let k=0;
   async function worker(){
     while(k<todo.length){
-      const c=todo[k++]; let ok=false;
+      const c=todo[k++];
+      if(c===channels[current] && live){ delete bad[c.key]; continue; }   // quello che stai guardando funziona di sicuro
+      let ok=false;
       for(const u of c.urls){ if(await probe(u)){ ok=true; break; } }
       if(ok) delete bad[c.key]; else bad[c.key]=Date.now();
     }
   }
-  await Promise.all([worker(),worker(),worker(),worker()]);
-  store("bad",bad); checking=false; render();
+  await Promise.all([worker(),worker()]);
+  store("bad",bad); store("lastCheck",Date.now()); checking=false; render();
 }
 
 /* ---------- Lettore nel riquadro ---------- */
 const video = $("video");
-function stop(){ if(hls){ hls.destroy(); hls=null; } video.onplaying=null; video.onerror=null; video.removeAttribute("src"); video.load(); }
+let live=false, reconnectT=null, reconnectN=0, reconnecting=false, sleeping=false;
+let lastT=0, lastProgress=0, mediaFixes=0;
+function stop(){ if(hls){ hls.destroy(); hls=null; } live=false; video.onplaying=null; video.onerror=null; video.removeAttribute("src"); video.load(); }
 
 function play(idx){
   if(!channels.length) return;
   if(idx<0) idx=channels.length-1;
   if(idx>=channels.length) idx=0;
+  clearTimeout(reconnectT); reconnectT=null; reconnecting=false; reconnectN=0;
+  sleeping=false;
   current=idx; urlIdx=0;
   $("nowName").textContent=channels[idx].name; $("liveBadge").hidden=true;
   store("lastCh", channels[idx].key); showEpg(); toast(channels[idx]);
-  render();
+  render(); followPlaying();
   tryUrl();
 }
 
@@ -419,13 +523,15 @@ function tryUrl(){
   const my=++attempt;               // ignora eventi di tentativi vecchi
   stop();
   if(urlIdx>=ch.urls.length){
+    if(reconnecting){ reconnect("nessun link risponde"); return; }
     overlay(ch.name+" non disponibile","Nessun link funziona in questo momento. Prova un altro canale.");
     status(ch.name+": tutti i link ("+ch.urls.length+") hanno dato errore.", true);
     if(ch.national){ bad[ch.key]=Date.now(); store("bad",bad); }
     return;
   }
   const url=ch.urls[urlIdx];
-  overlay("Sintonizzo "+ch.name+"…", ch.urls.length>1 ? "Link "+(urlIdx+1)+" di "+ch.urls.length : "");
+  if(reconnecting) overlay("Riconnessione…","Mi sto ricollegando a "+ch.name);
+  else overlay("Sintonizzo "+ch.name+"…", ch.urls.length>1 ? "Link "+(urlIdx+1)+" di "+ch.urls.length : "");
   status("Collegamento a "+ch.name+"…");
   let started=false;
   const fail=(why)=>{
@@ -436,30 +542,76 @@ function tryUrl(){
   const guard=setTimeout(()=>fail("nessuna risposta"),15000);
   video.onplaying=()=>{
     if(my!==attempt) return;
-    clearTimeout(guard); started=true; overlay("");
-    $("liveBadge").hidden=false; status("In onda: "+ch.name);
+    clearTimeout(guard); started=true; live=true;
+    reconnecting=false; reconnectN=0; mediaFixes=0;
+    lastT=video.currentTime; lastProgress=Date.now();
+    overlay(""); $("liveBadge").hidden=false; status("In onda: "+ch.name);
     lastOk[ch.key]=url; store("lastOk",lastOk);
     if(bad[ch.key]){ delete bad[ch.key]; store("bad",bad); }
+    keepAwake();
   };
   const start=()=>{ video.muted=false; video.play().catch(()=>{ video.muted=true; video.play().catch(()=>{}); status("Audio disattivato dal browser: tocca il video per attivarlo."); }); };
   if(window.Hls && Hls.isSupported()){
-    hls=new Hls({manifestLoadingMaxRetry:2, levelLoadingMaxRetry:2});
-    hls.on(Hls.Events.ERROR,(_,d)=>{ if(d.fatal){ clearTimeout(guard); fail(d.details||"errore video"); } });
-    hls.on(Hls.Events.MANIFEST_PARSED, start);
-    hls.loadSource(url); hls.attachMedia(video);
+    const h=new Hls({manifestLoadingMaxRetry:2, levelLoadingMaxRetry:2});
+    hls=h;
+    h.on(Hls.Events.ERROR,(_,d)=>{
+      if(!d.fatal || my!==attempt) return;
+      if(!started){ clearTimeout(guard); fail(d.details||"errore video"); return; }
+      // il canale andava e si è interrotto: prima prova a rimettere in sesto il video, poi si ricollega
+      if(d.type===Hls.ErrorTypes.MEDIA_ERROR && mediaFixes<2){ mediaFixes++; try{ h.recoverMediaError(); }catch(e){ reconnect("errore video"); } return; }
+      reconnect(d.details||"segnale perso");
+    });
+    h.on(Hls.Events.MANIFEST_PARSED, start);
+    h.loadSource(url); h.attachMedia(video);
   }else if(video.canPlayType("application/vnd.apple.mpegurl")){
-    video.src=url; video.onerror=()=>{ clearTimeout(guard); fail("errore video"); }; start();
+    video.src=url;
+    video.onerror=()=>{ if(my!==attempt) return; clearTimeout(guard); started ? reconnect("errore video") : fail("errore video"); };
+    start();
   }else{
     clearTimeout(guard); overlay("Browser non compatibile","Questo browser non riesce a riprodurre i canali."); status("Il lettore video non si è caricato.", true);
   }
 }
 
-$("screen").addEventListener("click",()=>{ if(video.muted && current>=0){ video.muted=false; status("In onda: "+channels[current].name); } });
-// Ordine dei canali per le frecce: preferiti (se attivo "Solo preferiti"), altrimenti i nazionali che funzionano
+// Riconnessione automatica: se il canale si interrompe riprova da solo, aspettando 3, 6, 12, 24 e poi 30 secondi
+function reconnect(why){
+  if(current<0 || sleeping || reconnectT) return;
+  attempt++; stop();
+  reconnecting=true;
+  const ch=channels[current];
+  const wait=Math.min(30, 3*Math.pow(2,reconnectN)); reconnectN++;
+  $("liveBadge").hidden=true;
+  overlay(navigator.onLine===false ? "Connessione assente" : "Riconnessione…", "Riprovo "+ch.name+" tra "+wait+" secondi");
+  status(ch.name+": segnale perso ("+why+"). Riprovo tra "+wait+" secondi.", true);
+  reconnectT=setTimeout(()=>{ reconnectT=null; urlIdx=0; tryUrl(); }, wait*1000);
+}
+video.addEventListener("timeupdate",()=>{ if(video.currentTime!==lastT){ lastT=video.currentTime; lastProgress=Date.now(); } });
+// ogni 5 secondi: se l'immagine è ferma da 20 secondi, il canale si è bloccato e lo si rimette su
+setInterval(()=>{ if(live && !video.paused && !document.hidden && !reconnectT && Date.now()-lastProgress>20000) reconnect("immagine ferma"); }, 5000);
+addEventListener("online",()=>{ if(reconnectT){ clearTimeout(reconnectT); reconnectT=null; urlIdx=0; tryUrl(); } });
+
+// Schermo sempre acceso mentre guardi (si richiede di nuovo quando torni sulla pagina)
+let wakeLock=null;
+async function keepAwake(){
+  try{
+    if(!navigator.wakeLock || document.hidden || sleeping) return;
+    if(wakeLock && !wakeLock.released) return;
+    wakeLock=await navigator.wakeLock.request("screen");
+  }catch(e){}
+}
+function releaseAwake(){ try{ if(wakeLock) wakeLock.release(); }catch(e){} wakeLock=null; }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ lastProgress=Date.now(); if(live) keepAwake(); } });
+
+$("screen").addEventListener("click",()=>{
+  if(sleeping && current>=0){ play(current); return; }
+  if(video.muted && current>=0){ video.muted=false; status("In onda: "+channels[current].name); }
+});
+
+// Ordine dei canali per le frecce: prima i nazionali, poi "I miei canali"; niente canali nascosti o che non vanno.
+// Con "Solo preferiti" attivo, solo i preferiti.
+function zapAll(){ return channels.map((c,i)=>i).filter(i=>{ const c=channels[i]; return c.national && ((!isBad(c) && !isHidden(c)) || i===current); }); }
 function sequence(){
-  let seq = channels.map((c,i)=>i).filter(i=>channels[i].national && (!isBad(channels[i]) || i===current));
-  if(onlyFav && favs.size) seq = channels.map((c,i)=>i).filter(i=>favs.has(channels[i].key));
-  return seq;
+  if(onlyFav && favs.size){ const f=channels.map((c,i)=>i).filter(i=>favs.has(channels[i].key) && (!isHidden(channels[i]) || i===current)); if(f.length) return f; }
+  return zapAll();
 }
 function step(dir){
   if(!channels.length) return;
@@ -485,15 +637,22 @@ function fullChanged(){
 document.addEventListener("fullscreenchange",fullChanged); document.addEventListener("webkitfullscreenchange",fullChanged);
 $("screen").addEventListener("pointermove",wake);
 
-// Scritta con numero e nome del canale quando cambi
+// Scritta con numero e nome del canale quando cambi; notice() per i messaggi brevi
 let toastT=null;
+function showToast(){ $("toast").classList.remove("off"); clearTimeout(toastT); toastT=setTimeout(()=>$("toast").classList.add("off"),3500); }
 function toast(ch){
+  $("toast").classList.remove("msg");
   $("toastNum").textContent = ch.num<999 ? ch.num : "";
   $("toastName").textContent = ch.name;
   const p = nowProg(ch); $("toastProg").textContent = p ? p[2] : "";
-  $("toast").classList.remove("off"); clearTimeout(toastT);
-  toastT=setTimeout(()=>$("toast").classList.add("off"),3500);
+  showToast();
 }
+function notice(text){
+  $("toast").classList.add("msg");
+  $("toastNum").textContent=""; $("toastName").textContent=text; $("toastProg").textContent="";
+  showToast();
+}
+
 // "Intero": la pagina allarga il video su tutto lo schermo (funziona anche dentro la Modalità TV).
 // Se il browser non è già a schermo intero, glielo chiediamo per far sparire la barra degli indirizzi.
 let fullByUs=false;
@@ -514,10 +673,11 @@ function exitFull(){
   sc.classList.remove("full"); document.body.style.overflow="";
   if(fullByUs && fsDoc()){ try{ (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} }
   fullByUs=false;
-  setTimeout(fitScreen,200);
+  setTimeout(()=>{ fitScreen(); followPlaying(); },200);
 }
 $("pFull").onclick=()=>{ $("screen").classList.contains("full") ? exitFull() : enterFull(); };
-// Aggiorna lista: riscarica la lista e la guida, poi ricontrolla TUTTI i canali (anche quelli nascosti)
+
+// Aggiorna lista: riscarica la lista e la guida, poi ricontrolla TUTTI i canali (anche quelli nascosti perché non andavano)
 $("reload").onclick=async ()=>{
   const b=$("reload"); if(b.disabled) return;
   b.disabled=true; b.textContent="Aggiorno…";
@@ -529,10 +689,17 @@ $("reload").onclick=async ()=>{
   const ok=channels.filter(c=>c.national && !isBad(c)).length, ko=channels.filter(c=>c.national && isBad(c)).length;
   const t=new Date();
   status("Lista aggiornata alle "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+": "+ok+" canali funzionano"+(ko?", "+ko+" non disponibili.":"."));
-  b.disabled=false; b.textContent="Aggiorna lista";
+  b.disabled=false; b.textContent="↻ Aggiorna lista";
 };
 $("onlyFav").onclick=()=>{ onlyFav=!onlyFav; render(); };
+$("mineBtn").onclick=()=>{ mineOpen=!mineOpen; render(); };
 $("showBad").onclick=()=>{ $("badList").hidden=!$("badList").hidden; render(); };
+$("showOther").onclick=()=>{ $("otherList").hidden=!$("otherList").hidden; render(); };
+// Modifica lista: tocchi un canale per nasconderlo (sparisce anche dallo zapping) o per rimetterlo
+function setEditing(on){ editing=on; render(); if(on) $("side").scrollTop=0; }
+$("editBtn").onclick=()=>setEditing(!editing);
+$("editDone").onclick=()=>setEditing(false);
+
 // Modalità TV: tutta la pagina a schermo intero (sparisce la barra del browser)
 function fsEl(){ return document.fullscreenElement||document.webkitFullscreenElement; }
 $("tvMode").onclick=()=>{
@@ -544,13 +711,90 @@ $("tvMode").onclick=()=>{
 };
 function tvModeLabel(){ const on=!!fsEl(); $("tvMode").classList.toggle("on",on); $("tvMode").textContent= on?"✕ Esci da Modalità TV":"📺 Modalità TV"; }
 document.addEventListener("fullscreenchange",tvModeLabel); document.addEventListener("webkitfullscreenchange",tvModeLabel);
-$("showOther").onclick=()=>{ $("otherList").hidden=!$("otherList").hidden; render(); };
 
-// Telecomando: freccia destra = canale successivo, freccia sinistra = precedente.
-// Valgono anche i tasti ⏩ / ⏪ della Firestick e CH+ / CH-.
+/* ---------- Stasera in TV: la prima serata di ogni canale, presa dalla guida ---------- */
+function tonightDay(){ const d=new Date(); if(d.getHours()*60+d.getMinutes() >= 23*60+30) d.setDate(d.getDate()+1); return d; }
+function at(d,h,m){ const x=new Date(d); x.setHours(h,m,0,0); return x.getTime()/1000; }
+function primeTime(ch, d){
+  const list=progsOf(ch); if(!list.length) return null;
+  const a=at(d,20,55), b=at(d,22,30), mid=at(d,21,30);
+  // il programma più lungo che comincia tra le 20:55 e le 22:30; se non c'è, quello in onda alle 21:30
+  const cands=list.filter(p=>p[0]>=a && p[0]<=b);
+  if(cands.length) return cands.reduce((x,y)=> (y[1]-y[0])>(x[1]-x[0]) ? y : x);
+  return list.find(p=>p[0]<=mid && p[1]>mid) || null;
+}
+function tonightOpen(){ return !$("tonight").hidden; }
+function openTonight(){
+  const d=tonightDay(), today=new Date().toDateString()===d.toDateString();
+  $("tonightTitle").textContent=(today?"Stasera in TV":"Domani sera in TV")+" · "+d.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});
+  const box=$("tonightList"); box.innerHTML="";
+  const t=Date.now()/1000; let n=0;
+  zapAll().forEach(i=>{
+    const c=channels[i], p=primeTime(c,d); if(!p) return;
+    n++;
+    const onAir = p[0]<=t && p[1]>t;
+    const r=document.createElement("div");
+    r.className="tn-row"+(onAir?" live":""); r.tabIndex=0; r.setAttribute("role","button");
+    r.innerHTML=`<span class="tn-time">${hhmm(p[0])}</span>
+      <div class="logo">${logoHtml(c)}</div>
+      <div class="tn-txt"><div class="tn-title">${esc(p[2])}</div>
+      <div class="tn-ch">${c.num<999?c.num+" · ":""}${esc(c.name)} · fino alle ${hhmm(p[1])}</div></div>
+      ${onAir?'<span class="badge">IN ONDA</span>':''}`;
+    logoFallback(r, c);
+    const go=()=>{ closeTonight(); play(i); };
+    r.onclick=go;
+    r.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
+    box.appendChild(r);
+  });
+  if(!n) box.innerHTML='<div class="note">La guida TV non è ancora pronta. Riprova tra poco.</div>';
+  $("tonight").hidden=false; box.scrollTop=0;
+}
+function closeTonight(){ $("tonight").hidden=true; }
+$("tonightBtn").onclick=openTonight;
+$("tonightClose").onclick=closeTonight;
+$("tonight").addEventListener("click",e=>{ if(e.target===$("tonight")) closeTonight(); });
+
+/* ---------- Timer di spegnimento: 30, 60, 90 minuti ---------- */
+let sleepEnd=0, sleepWarned=false;
+function sleepLabel(){
+  const b=$("sleepBtn");
+  if(!sleepEnd){ b.textContent="⏾ Timer"; b.classList.remove("on"); return; }
+  const m=Math.max(1,Math.ceil((sleepEnd-Date.now())/60000));
+  b.textContent="⏾ "+m+" min"; b.classList.add("on");
+}
+function setSleep(m){
+  sleepEnd = m ? Date.now()+m*60000 : 0; sleepWarned=false; sleepLabel();
+  notice(m ? "La TV si spegne tra "+m+" minuti" : "Timer spento");
+}
+$("sleepBtn").onclick=()=>{
+  // a ogni tocco: 30 → 60 → 90 → spento
+  const left = sleepEnd ? (sleepEnd-Date.now())/60000 : 0;
+  const cur = !sleepEnd ? 0 : left<=30 ? 30 : left<=60 ? 60 : 90;
+  setSleep({0:30, 30:60, 60:90, 90:0}[cur]);
+};
+function goToSleep(){
+  sleepEnd=0; sleepLabel(); sleeping=true;
+  clearTimeout(reconnectT); reconnectT=null; reconnecting=false;
+  attempt++; stop(); $("liveBadge").hidden=true;
+  closePanel();
+  overlay("Buonanotte 🌙","Il timer ha spento la TV. Tocca lo schermo o un canale per riaccendere.");
+  status("Spenta dal timer.");
+  releaseAwake();
+}
+setInterval(()=>{
+  if(!sleepEnd) return;
+  const left=sleepEnd-Date.now();
+  if(left<=0){ goToSleep(); return; }
+  if(left<=60000 && !sleepWarned){ sleepWarned=true; notice("La TV si spegne tra 1 minuto"); }
+  sleepLabel();
+}, 5000);
+
+/* ---------- Telecomando ---------- */
+// Freccia destra = canale successivo, freccia sinistra = precedente. Valgono anche ⏩ / ⏪ e CH+ / CH-.
 const NEXT_KEYS=["ArrowRight","Right","MediaFastForward","MediaTrackNext","ChannelUp","PageUp"];
 const PREV_KEYS=["ArrowLeft","Left","MediaRewind","MediaTrackPrevious","ChannelDown","PageDown"];
 document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && tonightOpen()){ closeTonight(); return; }
   const k=e.key, c=e.keyCode;
   const isNext = NEXT_KEYS.includes(k) || c===39 || c===228 || c===166;
   const isPrev = PREV_KEYS.includes(k) || c===37 || c===227 || c===167;
@@ -559,7 +803,7 @@ document.addEventListener("keydown",e=>{
   const isMenu = ["ContextMenu","Menu","Guide","TV","Info","LiveContent"].includes(k) || ([82,93,172,170,457,458].includes(c) && k.length!==1);
   if(!isNext && !isPrev && !isPause && !isMenu) return;
   e.preventDefault(); wake();
-  if(isMenu){ panelOpen ? closePanel() : openPanel(); return; }
+  if(isMenu){ if(tonightOpen()) closeTonight(); else panelOpen ? closePanel() : openPanel(); return; }
   if(isPause){ playPauseKey(); return; }
   if(isNext) nextKey(); else prevKey();
 });
@@ -575,9 +819,9 @@ function openPanel(){
     const c=channels[i], p=nowProg(c), d=document.createElement("div");
     d.className="cpi"+(i===current?" on":"")+(k===panelSel?" sel":"");
     d.innerHTML=`<span class="num">${c.num<999?c.num:""}</span>
-      <div class="logo">${c.logo?`<img alt="" referrerpolicy="no-referrer" src="${esc(c.logo)}">`:`<span>${esc(c.name.slice(0,3))}</span>`}</div>
+      <div class="logo">${logoHtml(c)}</div>
       <div class="nm"><div class="t">${esc(c.name)}</div><div class="pr">${esc(p?p[2]:"")}</div></div>`;
-    const img=d.querySelector("img"); if(img) img.onerror=()=>{ img.parentNode.innerHTML=`<span>${esc(c.name.slice(0,3))}</span>`; };
+    logoFallback(d, c);
     d.onclick=e=>{ e.stopPropagation(); closePanel(); play(i); };
     box.appendChild(d);
   });
@@ -594,10 +838,15 @@ function movePanel(d){
   box.children[panelSel].scrollIntoView({block:"nearest"});
   panelTimer();
 }
-function confirmPanel(){ const i=panelSeq[panelSel]; closePanel(); if(i!==current) play(i); }
-function playPauseKey(){ wake(); panelOpen ? confirmPanel() : openPanel(); }
-function nextKey(){ wake(); panelOpen ? movePanel(1) : step(1); }
-function prevKey(){ wake(); panelOpen ? movePanel(-1) : step(-1); }
+function confirmPanel(){ const i=panelSeq[panelSel]; closePanel(); if(i!==current || sleeping) play(i); }
+function playPauseKey(){
+  wake();
+  if(tonightOpen()){ closeTonight(); return; }
+  if(sleeping && current>=0 && !panelOpen){ play(current); return; }
+  panelOpen ? confirmPanel() : openPanel();
+}
+function nextKey(){ wake(); if(tonightOpen()){ $("tonightList").scrollBy({top:160}); return; } panelOpen ? movePanel(1) : step(1); }
+function prevKey(){ wake(); if(tonightOpen()){ $("tonightList").scrollBy({top:-160}); return; } panelOpen ? movePanel(-1) : step(-1); }
 $("fsList").onclick=e=>{ e.stopPropagation(); wake(); panelOpen ? closePanel() : openPanel(); };
 $("cpClose").onclick=e=>{ e.stopPropagation(); closePanel(); };
 $("chPanel").addEventListener("click",e=>e.stopPropagation());
@@ -616,7 +865,7 @@ function setupMediaKeys(){
   on("previoustrack",prevKey);
   on("seekto", null);
   // ▶❚❚ non mette in pausa: apre/chiude la lista canali
-  on("play",  ()=>{ playPauseKey(); if(video.paused) video.play().catch(()=>{}); });
+  on("play",  ()=>{ playPauseKey(); if(video.paused && live) video.play().catch(()=>{}); });
   on("pause", playPauseKey);
 }
 function mediaInfo(ch){
@@ -666,6 +915,7 @@ function newer(a,b){ return vnum(a) > vnum(b) + 1e-9; }
 function reloadFresh(){ location.replace(location.pathname+"?v="+Date.now()); }
 async function checkUpdate(){
   try{
+    if(sleeping) return;          // dopo il timer non si riaccende da sola
     const r=await fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"});
     const m=(await r.text()).match(/const VERSION = "([\d.]+)"/);
     if(!m || !newer(m[1],VERSION)) return;
@@ -679,7 +929,6 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpd
 // toglie il ?v=... dall'indirizzo, così si può salvare il link pulito
 if(location.search) history.replaceState(null,"",location.pathname);
 
-try{ navigator.wakeLock && navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){}
 load();
 </script>
 </body>

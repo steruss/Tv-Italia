@@ -1,11 +1,12 @@
-"""Crea epg.json: per ogni canale nazionale della lista, i programmi delle prossime ore.
+"""Crea epg.json: per i canali nazionali della lista e per "I miei canali", i programmi delle prossime 24 ore.
 Gira su GitHub Actions ogni 3 ore. Usa solo la libreria standard di Python."""
-import gzip, json, re, sys, time, urllib.request, xml.etree.ElementTree as ET
+import gzip, json, os, re, sys, time, urllib.request, xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 
 PLAYLIST = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8"
 EPG = "https://epgshare01.online/epgshare01/epg_ripper_IT1.xml.gz"
 HOURS = 24  # quante ore di programmi tenere (così se un aggiornamento salta, la guida resta piena)
+MIEI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "miei-canali.json")
 
 def get(url, tries=5):
     # il sito della guida a volte è sovraccarico (errore 503): riprova aspettando un po' di più ogni volta
@@ -33,17 +34,36 @@ def norm(s):
 def ptime(t):
     return datetime.strptime(t[:20].strip(), "%Y%m%d%H%M%S %z")
 
-# 1) canali nazionali della lista (prima di quelli senza numero)
-names = []
+def clean(name):
+    return re.sub(r"[ⒼⓈⓎ]", "", name).strip()
+
+# 1) canali da cercare: i nazionali (quelli col numero) + quelli di "I miei canali"
+miei_lista, miei_extra = set(), []
+try:
+    cfg = json.load(open(MIEI, encoding="utf-8"))
+    miei_lista = {n.lower() for n in cfg.get("dallaLista", [])}
+    miei_extra = [c["name"] for c in cfg.get("extra", [])]
+except Exception as e:
+    print(f"miei-canali.json non letto ({e}): uso solo i canali nazionali")
+
+wanted = []      # (nome come lo mostra la pagina, tvg-id della lista)
+seen, national = set(), True
 for line in get(PLAYLIST).decode("utf-8", "replace").splitlines():
     if not line.startswith("#EXTINF"):
         continue
     if "tvg-chno=" not in line:
-        break
+        national = False
     m = re.search(r'tvg-name="([^"]*)"', line)
-    name = re.sub(r"[ⒼⓈⓎ]", "", m.group(1) if m else line.split(",")[-1]).strip()
-    if name not in names:
-        names.append(name)
+    name = clean(m.group(1) if m else line.split(",")[-1])
+    if name in seen or not (national or name.lower() in miei_lista):
+        continue
+    t = re.search(r'tvg-id="([^"]*)"', line)
+    wanted.append((name, t.group(1) if t else ""))
+    seen.add(name)
+for name in miei_extra:
+    if name not in seen:
+        wanted.append((name, ""))
+        seen.add(name)
 
 # 2) guida TV
 try:
@@ -52,31 +72,40 @@ except Exception as e:
     # sito della guida non raggiungibile: si tiene la guida di prima e si riprova al prossimo giro, senza errore
     print(f"Guida TV non scaricabile adesso ({e}): tengo quella di prima.")
     sys.exit(0)
+ids = set()
 idx = {}  # nome normalizzato -> tutti gli id canale EPG con quel nome
 for ch in root.findall("channel"):
     cid = ch.get("id")
+    ids.add(cid)
     for key in {norm(cid)} | {norm(d.text or "") for d in ch.findall("display-name")}:
         idx.setdefault(key, []).append(cid)
 
 alias = {"la7": ["la7"], "tv8": ["tv8"], "20mediaset": ["20"], "27twentyseven": ["27twentyseven", "twentyseven"],
          "la7cinema": ["la7cinema", "la7d"], "cine34": ["cine34"], "boing": ["boing"], "tv2000": ["tv2000"],
-         "giallo": ["giallotv"], "tgcom24": ["tgcom"], "hgtvhomegardentv": ["hgtv"]}
-want = {}
-for n in names:
-    k = norm(n)
+         "giallo": ["giallotv"], "tgcom24": ["tgcom"], "hgtvhomegardentv": ["hgtv"],
+         "sportitaliaplus": ["sportitalia"], "rairadio2visualradio": ["rairadio2"]}
+
+# per ogni canale: prima l'identificativo scritto nella lista (il più preciso), poi il nome e i suoi alias
+want = {}        # id EPG -> nomi dei canali che lo usano
+by_tvgid = {}    # nome -> id EPG preso dalla lista
+for name, tid in wanted:
+    cids = []
+    if tid and tid in ids:
+        cids.append(tid)
+        by_tvgid[name] = tid
+    k = norm(name)
     for cand in [k] + alias.get(k, []):
-        if cand in idx:
-            for cid in idx[cand]:
-                want[cid] = n
-            break
+        cids += idx.get(cand, [])
+    for cid in cids:
+        want.setdefault(cid, set()).add(name)
 
 now = datetime.now(timezone.utc)
 end = now + timedelta(hours=HOURS)
 byid = {}
 for p in root.findall("programme"):
     cid = p.get("channel")
-    name = want.get(cid)
-    if not name:
+    names = want.get(cid)
+    if not names:
         continue
     try:
         a, b = ptime(p.get("start")), ptime(p.get("stop"))
@@ -85,14 +114,23 @@ for p in root.findall("programme"):
     if b <= now or a >= end:
         continue
     title = (p.findtext("title") or "").strip()
-    byid.setdefault((name, cid), []).append([int(a.timestamp()), int(b.timestamp()), title])
+    for name in names:
+        byid.setdefault((name, cid), []).append([int(a.timestamp()), int(b.timestamp()), title])
 
-# se un canale ha più fonti, tiene quella con più programmi
+# se un canale ha più fonti: vince quella indicata dalla lista (se ha abbastanza programmi), altrimenti la più completa
 out = {}
-for (name, cid), progs in byid.items():
-    if len(progs) > len(out.get(name, [])):
-        out[name] = sorted(progs)
-missing = [n for n in names if n not in out]
+for name, _ in wanted:
+    fonti = {cid: progs for (n, cid), progs in byid.items() if n == name}
+    if not fonti:
+        continue
+    tid = by_tvgid.get(name)
+    if tid in fonti and len(fonti[tid]) >= 5:
+        best = tid
+    else:
+        best = max(fonti, key=lambda c: len(fonti[c]))
+    out[name] = sorted(fonti[best])
+
+missing = [n for n, _ in wanted if n not in out]
 json.dump({"updated": int(now.timestamp()), "channels": out}, open("epg.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print(f"canali con guida: {len(out)} su {len(names)}")
+print(f"canali con guida: {len(out)} su {len(wanted)}")
 print("senza guida:", ", ".join(missing))
