@@ -28,6 +28,13 @@
       "urls": [
         "https://tgrcampania-live.akamaized.net/hls/live/2025562/tgrcampania/tgrcampania/playlist.m3u8"
       ]
+    },
+    {
+      "canale": "Rai 2",
+      "nota": "link ufficiale Rai (funziona solo dall'Italia): il ripetitore di Rai 2 ha audio e video sfasati. Se il link ufficiale non va, si usa da solo quello di prima",
+      "urls": [
+        "https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308718&output=7&forceUserAgent=rainet/4.0.5"
+      ]
     }
   ]
 }

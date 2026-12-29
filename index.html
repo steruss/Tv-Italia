@@ -309,7 +309,6 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
     <div class="side-tools bottom">
       <button class="btn" id="reload" type="button">Aggiorna lista</button>
       <button class="btn" id="editBtn" type="button">Modifica lista</button>
-      <button class="btn" id="lvBtn" type="button">Volume uniforme</button>
     </div>
     <footer>Lista canali: Free-TV/IPTV su GitHub</footer>
   </aside>
@@ -332,7 +331,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "3.02";
+const VERSION = "3.03";
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
@@ -347,7 +346,6 @@ const ICON = {
   close:   svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
   list:    svg('<path d="M5 7h14M5 12h14M5 17h14"/>'),
   mini:    svg('<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11.5" width="6.5" height="5" rx="1"/>'),
-  sound:   svg('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
   guide:   svg('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>')
 };
 $("cpClose").innerHTML=ICON.close; $("sheetClose").innerHTML=ICON.close; $("miniX").innerHTML=ICON.close;
@@ -623,7 +621,6 @@ function play(idx){
   if(idx===miniIdx) stopMini();
   $("nowName").textContent=channels[idx].name; $("liveBadge").hidden=true;
   store("lastCh", channels[idx].key); showEpg(); toast(channels[idx]);
-  lvFastUntil=Date.now()+3000; loud=null;
   render(); followPlaying();
   tryUrl();
 }
@@ -709,67 +706,12 @@ async function keepAwake(){
   }catch(e){}
 }
 function releaseAwake(){ try{ if(wakeLock) wakeLock.release(); }catch(e){} wakeLock=null; }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ lastProgress=Date.now(); if(live) keepAwake(); if(ac && ac.state==="suspended") ac.resume().catch(()=>{}); } });
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ lastProgress=Date.now(); if(live) keepAwake(); } });
 
 $("screen").addEventListener("click",()=>{
   if(sleeping && current>=0){ play(current); return; }
   if(video.muted && current>=0){ video.muted=false; status("In onda: "+channels[current].name); }
 });
-
-/* ---------- Volume uniforme: misura l'audio e lo corregge piano piano (smorza i picchi delle pubblicità) ---------- */
-// Sui dispositivi Amazon (Echo, Fire TV) parte spento: lì, far passare l'audio dal regolatore sembra sfasare audio e video.
-// Altrove parte acceso. Ogni dispositivo ricorda la sua scelta.
-const LV_KEY = SILK ? "levelerAmazon" : "leveler";
-let lvOn = SILK ? store(LV_KEY)===true : store(LV_KEY)!==false;
-let ac=null, srcNode=null, compNode=null, gainNode=null, anNode=null, loud=null, gainDb=0, lvFastUntil=0;
-const LV_TARGET=-26, lvBuf=new Float32Array(2048);
-function lvLabel(){ const b=$("lvBtn"); b.innerHTML=ICON.sound+"Volume uniforme: "+(lvOn?"sì":"no"); b.classList.toggle("on",lvOn); }
-// si può attivare solo dopo un tocco o un tasto (regola dei browser per l'audio)
-function armAudio(){
-  if(srcNode){ if(ac.state==="suspended") ac.resume().catch(()=>{}); return; }
-  if(!lvOn || !(window.Hls && Hls.isSupported())) return;
-  if(navigator.userActivation && !navigator.userActivation.isActive) return;
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-    ac=new AC();
-    srcNode=ac.createMediaElementSource(video);
-    compNode=ac.createDynamicsCompressor();
-    compNode.threshold.value=-28; compNode.knee.value=10; compNode.ratio.value=3; compNode.attack.value=0.005; compNode.release.value=0.3;
-    gainNode=ac.createGain(); anNode=ac.createAnalyser(); anNode.fftSize=2048;
-    connectAudio();
-    ac.resume().catch(()=>{});
-    setInterval(levelTick,200);
-  }catch(e){ srcNode=null; }
-}
-function connectAudio(){
-  if(!srcNode) return;
-  try{ srcNode.disconnect(); compNode.disconnect(); gainNode.disconnect(); }catch(e){}
-  if(lvOn){ srcNode.connect(compNode); compNode.connect(anNode); compNode.connect(gainNode); gainNode.connect(ac.destination); }
-  else srcNode.connect(ac.destination);
-}
-function levelTick(){
-  if(!lvOn || !anNode || video.paused || !live) return;
-  anNode.getFloatTimeDomainData(lvBuf);
-  let s=0; for(let i=0;i<lvBuf.length;i++) s+=lvBuf[i]*lvBuf[i];
-  const db=10*Math.log10(s/lvBuf.length+1e-12);
-  if(db<-55) return;                                   // silenzio: non si tocca nulla
-  const fast=Date.now()<lvFastUntil;                   // appena cambiato canale si adatta più in fretta
-  loud = loud===null ? db : loud + (db-loud)*(fast?0.25:0.06);
-  const want=Math.max(-10, Math.min(8, LV_TARGET-loud));
-  const step = want>gainDb ? (fast?0.6:0.15) : (fast?1.2:0.6);   // abbassa in fretta, alza piano
-  gainDb += Math.max(-step, Math.min(step, want-gainDb));
-  gainNode.gain.setTargetAtTime(Math.pow(10,gainDb/20), ac.currentTime, 0.1);
-}
-["pointerdown","keydown","click"].forEach(ev=>addEventListener(ev,armAudio,{capture:true}));
-$("lvBtn").onclick=()=>{
-  lvOn=!lvOn; store(LV_KEY,lvOn);
-  // una volta collegato, l'audio non si può staccare dal regolatore: per spegnerlo del tutto si ricarica la pagina
-  if(!lvOn && srcNode){ lvLabel(); notice("Spengo il volume uniforme: ricarico la pagina…"); setTimeout(reloadFresh,1200); return; }
-  if(lvOn) armAudio();
-  connectAudio();
-  lvLabel(); notice(lvOn?"Volume uniforme attivo":"Volume uniforme spento");
-};
-lvLabel();
 
 // Ordine dei canali per le frecce: prima i nazionali, poi "I miei canali"; niente canali nascosti o che non vanno.
 // Con "Solo preferiti" attivo, solo i preferiti.
