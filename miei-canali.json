@@ -1,10 +1,12 @@
 {
-  "_nota": "Canali della sezione 'I miei canali'. dallaLista = nomi esatti presi dalla lista Free-TV; extra = canali aggiunti a mano con il loro link. L'ordine qui e' l'ordine nella pagina e nello zapping (dopo i nazionali).",
+  "_nota": "Canali aggiunti da Ste. extra = in 'I miei canali' con il loro link; dallaLista = nomi esatti presi dalla lista Free-TV (vanno in 'I miei canali'); accanto = canali messi subito dopo un canale nazionale (dopo = nome del canale), con la sua stessa guida TV.",
   "extra": [
     {
       "name": "Radio Marte TV",
       "logo": "https://admuzzum.xdevel.com/cloud/x/cid/35/im/png/XZXY/W/Q/595398ab463bdb26346ac1d44c970d63.png",
-      "urls": ["https://router.xdevel.com/video0s975753-750/stream/playlist.m3u8"]
+      "urls": [
+        "https://router.xdevel.com/video0s975753-750/stream/playlist.m3u8"
+      ]
     }
   ],
   "dallaLista": [
@@ -17,5 +19,14 @@
     "Tele A",
     "RTN Napoli",
     "Radio Napoli Emme"
+  ],
+  "accanto": [
+    {
+      "name": "Rai 3 Campania",
+      "dopo": "Rai 3",
+      "urls": [
+        "https://tgrcampania-live.akamaized.net/hls/live/2025562/tgrcampania/tgrcampania/playlist.m3u8"
+      ]
+    }
   ]
 }
