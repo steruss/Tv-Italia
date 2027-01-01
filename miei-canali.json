@@ -51,6 +51,34 @@
       "urls": [
         "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_tre/live.livx/playlist.m3u8"
       ]
+    },
+    {
+      "canale": "Rete 4",
+      "nota": "ripetitore europeo (fino a 720p), usato se il link della lista si ferma",
+      "urls": [
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rete_4/live.livx/playlist.m3u8"
+      ]
+    },
+    {
+      "canale": "Canale 5",
+      "nota": "ripetitore europeo (fino a 1080p), usato se il link della lista si ferma",
+      "urls": [
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/canale_5/live.livx/playlist.m3u8"
+      ]
+    },
+    {
+      "canale": "Italia 1",
+      "nota": "ripetitore europeo (fino a 720p), usato se il link della lista si ferma",
+      "urls": [
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/italia_1/live.livx/playlist.m3u8"
+      ]
+    },
+    {
+      "canale": "La7",
+      "nota": "ripetitore europeo (fino a 720p), usato se il link della lista si ferma",
+      "urls": [
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/la_7/live.livx/playlist.m3u8"
+      ]
     }
   ]
 }
