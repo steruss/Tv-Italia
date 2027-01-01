@@ -1,5 +1,5 @@
 {
-  "_nota": "Canali aggiunti da Ste. extra = in 'I miei canali' con il loro link; dallaLista = nomi esatti presi dalla lista Free-TV (vanno in 'I miei canali'); linkPrima = per un canale della lista si prova prima questo link (gli altri restano di riserva); accanto = canali messi subito dopo un canale nazionale (dopo = nome del canale), con la sua stessa guida TV.",
+  "_nota": "Canali aggiunti da Ste. extra = in 'I miei canali' con il loro link; dallaLista = nomi esatti presi dalla lista Free-TV (vanno in 'I miei canali'); linkPrima = per un canale della lista si prova prima questo link (gli altri restano di riserva); linkRiserva = link di scorta per un canale della lista, provato se quelli della lista si fermano; accanto = canali messi subito dopo un canale nazionale (dopo = nome del canale), con la sua stessa guida TV.",
   "extra": [
     {
       "name": "Radio Marte TV",
@@ -33,7 +33,23 @@
       "canale": "Rai 2",
       "nota": "ripetitore alternativo (fino a 720p): quello della lista ha audio e video sfasati. Il link ufficiale Rai non va dalla nostra pagina. Se questo non risponde, si usa da solo quello di prima",
       "urls": [
-        "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/rai_due/live.livx/playlist.m3u8"
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_due/live.livx/playlist.m3u8"
+      ]
+    }
+  ],
+  "linkRiserva": [
+    {
+      "canale": "Rai 1",
+      "nota": "ripetitore europeo (fino a 1080p), usato se quello della lista si ferma",
+      "urls": [
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_uno/live.livx/playlist.m3u8"
+      ]
+    },
+    {
+      "canale": "Rai 3",
+      "nota": "ripetitore europeo, Rai 3 nazionale (fino a 720p): terza scelta dopo la versione Campania e il ripetitore della lista",
+      "urls": [
+        "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_tre/live.livx/playlist.m3u8"
       ]
     }
   ]

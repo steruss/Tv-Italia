@@ -331,7 +331,7 @@ footer{color:var(--muted);font-size:.8rem;padding:10px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <script>
-const VERSION = "3.04";
+const VERSION = "3.05";
 const LIST_URL = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_italy.m3u8";
 const $ = id => document.getElementById(id);
 $("ver").textContent = "Versione " + VERSION;
@@ -360,7 +360,7 @@ if(FIRE_TV) $("miniBtn").hidden=true;
 
 let channels = [];
 let current = -1, urlIdx = 0, hls = null, attempt = 0, onlyFav = false;
-let MY = { extra: [], dallaLista: [], accanto: [], linkPrima: [] };   // "I miei canali" e canali extra: arrivano da miei-canali.json
+let MY = { extra: [], dallaLista: [], accanto: [], linkPrima: [], linkRiserva: [] };   // "I miei canali" e canali extra: arrivano da miei-canali.json
 let mineOpen = false, editing = false;
 
 function store(k, v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); }catch(e){ return null; } }
@@ -401,6 +401,15 @@ function parse(text){
     const ch = map.get(key);
     if(/relinker/i.test(url)) ch.urls.push(url); else ch.urls.unshift(url);
   }
+  // "linkRiserva": link di scorta per alcuni canali (Rai 1, Rai 3). Si provano dopo quelli della lista,
+  // ma prima dei link ufficiali Rai ("relinker"), che dalla nostra pagina non funzionano.
+  (MY.linkRiserva||[]).forEach(o=>{
+    const c=map.get(String(o.canale||"").toLowerCase());
+    if(!c || !o.urls || !o.urls.length) return;
+    const add=o.urls.filter(u=>!c.urls.includes(u)), k=c.urls.findIndex(u=>/relinker/i.test(u));
+    c.urls.splice(k<0?c.urls.length:k, 0, ...add);
+    c.fixedFirst=true;      // all'apertura si parte sempre dal link principale: la scorta entra in gioco se quello si ferma
+  });
   // "linkPrima": per alcuni canali si prova prima un link scelto da noi (Rai 3 → versione Campania);
   // i link della lista restano di riserva, se quello scelto non risponde
   (MY.linkPrima||[]).forEach(o=>{
@@ -604,6 +613,25 @@ async function checkAll(){
   await Promise.all([worker(),worker()]);
   store("bad",bad); store("lastCheck",Date.now()); checking=false; render();
 }
+// I canali "non disponibili" si ricontrollano ogni 10 minuti (e quando torni sulla pagina):
+// se uno è tornato, riappare subito nell'elenco e nello zapping.
+let rechecking=false, lastRecheck=Date.now();
+async function recheckBad(){
+  if(checking || rechecking || document.hidden) return;
+  lastRecheck=Date.now();
+  const todo=channels.filter((c,i)=>c.national && isBad(c) && i!==current);
+  if(!todo.length) return;
+  rechecking=true; let back=0;
+  for(const c of todo){
+    let ok=false;
+    for(const u of c.urls){ if(await probe(u)){ ok=true; break; } }
+    if(ok){ delete bad[c.key]; back++; } else bad[c.key]=Date.now();   // ancora fermo: resta tra i non disponibili
+  }
+  rechecking=false; store("bad",bad);
+  if(back) render();
+}
+setInterval(recheckBad, 10*60*1000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && Date.now()-lastRecheck>10*60*1000) recheckBad(); });
 
 /* ---------- Lettore nel riquadro ---------- */
 const video = $("video");
@@ -683,12 +711,17 @@ function tryUrl(){
 function reconnect(why){
   if(current<0 || sleeping || reconnectT) return;
   attempt++; stop();
-  reconnecting=true;
   const ch=channels[current];
-  const wait=Math.min(30, 3*Math.pow(2,reconnectN)); reconnectN++;
+  // il canale andava e si è fermato: quel link passa in fondo, così al prossimo tentativo si prova subito il successivo
+  // (per Rai 1 e Rai 3 è il link di riserva). Se è l'unico link, non cambia niente.
+  let rotated=false;
+  if(!reconnecting && ch.urls.length>1 && urlIdx<ch.urls.length){ ch.urls.push(ch.urls.splice(urlIdx,1)[0]); rotated=true; }
+  reconnecting=true;
+  const wait = rotated && reconnectN===0 ? 1 : Math.min(30, 3*Math.pow(2,reconnectN)); reconnectN++;
+  const secs = wait===1 ? "1 secondo" : wait+" secondi";
   $("liveBadge").hidden=true;
-  overlay(navigator.onLine===false ? "Connessione assente" : "Riconnessione…", "Riprovo "+ch.name+" tra "+wait+" secondi");
-  status(ch.name+": segnale perso ("+why+"). Riprovo tra "+wait+" secondi.", true);
+  overlay(navigator.onLine===false ? "Connessione assente" : "Riconnessione…", "Riprovo "+ch.name+" tra "+secs);
+  status(ch.name+": segnale perso ("+why+"). Riprovo tra "+secs+".", true);
   reconnectT=setTimeout(()=>{ reconnectT=null; urlIdx=0; tryUrl(); }, wait*1000);
 }
 video.addEventListener("timeupdate",()=>{ if(video.currentTime!==lastT){ lastT=video.currentTime; lastProgress=Date.now(); } });
